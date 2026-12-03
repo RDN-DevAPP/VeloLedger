@@ -1,0 +1,258 @@
+import { useMemo, useState } from "react";
+import { Search, Eye, BookOpen, ArrowRightCircle, CreditCard, RotateCcw, ShoppingBag } from "lucide-react";
+import { api, extractErrorMessage } from "../../lib/api";
+import { formatMoney } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
+import { EmptyState } from "../common/EmptyState";
+import type { Purchase, PurchaseDetail } from "../../types/accounting";
+
+interface PurchasesRegisterPanelProps {
+  purchases: Purchase[];
+  currencyCode: string;
+  onRefresh: () => Promise<void>;
+  onCreateNew?: () => void;
+  onPreview: (detail: PurchaseDetail, view: "document" | "journal") => void;
+  onPayBillFor: (supplierId: number) => void;
+  onCreateReturnFor: (supplierId: number) => void;
+  onNotify: (type: "success" | "error" | "warning", title: string, description?: string) => void;
+}
+
+type RegTab = "all" | "quotes" | "orders" | "open" | "returns" | "closed";
+
+export function PurchasesRegisterPanel({
+  purchases,
+  currencyCode,
+  onRefresh,
+  onCreateNew,
+  onPreview,
+  onPayBillFor,
+  onCreateReturnFor,
+  onNotify,
+}: PurchasesRegisterPanelProps) {
+  const { tr } = useI18n();
+  const [tab, setTab] = useState<RegTab>("all");
+  const [search, setSearch] = useState("");
+  const [convertingId, setConvertingId] = useState<number | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return purchases.filter((p) => {
+      if (tab === "quotes" && p.doc_type !== "Quote") return false;
+      if (tab === "orders" && p.doc_type !== "Order") return false;
+      if (tab === "open" && !(p.doc_type === "Bill" && p.status === "Open")) return false;
+      if (tab === "returns" && p.doc_type !== "DebitNote") return false;
+      if (tab === "closed" && !(p.doc_type === "Bill" && (p.status === "Paid" || p.status === "Closed")))
+        return false;
+
+      if (q) {
+        return (
+          p.bill_no.toLowerCase().includes(q) ||
+          p.card_name.toLowerCase().includes(q) ||
+          p.memo.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [purchases, tab, search]);
+
+  const handleOpenDetail = async (id: number, view: "document" | "journal") => {
+    try {
+      const detail = await api.getPurchaseDetail(id);
+      onPreview(detail, view);
+    } catch (err) {
+      onNotify("error", "Failed to Load Document", extractErrorMessage(err));
+    }
+  };
+
+  const handleConvert = async (purchase: Purchase) => {
+    setConvertingId(purchase.id);
+    try {
+      const converted = await api.convertPurchaseToBill(purchase.id);
+      await onRefresh();
+      onNotify(
+        "success",
+        "Converted to Purchase Bill",
+        `${purchase.bill_no} converted to ${converted.purchase.bill_no} and posted to AP & Inventory.`
+      );
+    } catch (err) {
+      onNotify("error", "Conversion Failed", extractErrorMessage(err));
+    } finally {
+      setConvertingId(null);
+    }
+  };
+
+  const tabs: { id: RegTab; label: string }[] = [
+    { id: "all", label: "All Purchases" },
+    { id: "quotes", label: "Quotes" },
+    { id: "orders", label: "Orders" },
+    { id: "open", label: "Open Bills" },
+    { id: "returns", label: "Returns & Debits" },
+    { id: "closed", label: "Closed Bills" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+              tab === t.id
+                ? "bg-[#0F172A] text-white shadow-sm"
+                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-card">
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search bill no, supplier, or memo..."
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:border-[#10B981]"
+          />
+        </div>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th className="py-3 pl-5 pr-2 w-24">Date</th>
+                <th className="py-3 px-2 w-32">Doc No</th>
+                <th className="py-3 px-2 w-24">Type</th>
+                <th className="py-3 px-2">Supplier</th>
+                <th className="py-3 px-2 text-right w-36">Total</th>
+                <th className="py-3 px-2 text-right w-36">Balance Due</th>
+                <th className="py-3 px-2 w-20">Status</th>
+                <th className="py-3 pl-2 pr-5 text-right w-44">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8}>
+                    <EmptyState
+                      icon={ShoppingBag}
+                      title={tr("Belum Ada Transaksi Pembelian", "No Purchase Documents Found")}
+                      description={tr(
+                        "Catat tagihan atau pesanan pembelian pertama Anda untuk mengisi persediaan dan melacak utang pemasok.",
+                        "Record your first supplier bill or purchase order to replenish stock and track payables."
+                      )}
+                      actionLabel={onCreateNew ? tr("+ Catat Tagihan Pertama", "+ Record First Bill") : undefined}
+                      onAction={onCreateNew}
+                    />
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((p) => {
+                  const balanceDue =
+                    p.doc_type === "Bill" ? Math.max(0, p.total_amount - p.amount_paid) : 0;
+                  return (
+                    <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="py-3 pl-5 pr-2 font-financial text-slate-600 whitespace-nowrap">
+                        {p.date}
+                      </td>
+                      <td className="py-3 px-2 font-financial font-bold text-[#0F172A] whitespace-nowrap">
+                        {p.bill_no}
+                      </td>
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                          {p.doc_type}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <p className="font-semibold text-[#0F172A]">{p.card_name}</p>
+                        {p.memo && <p className="text-[11px] text-slate-400 truncate max-w-xs">{p.memo}</p>}
+                      </td>
+                      <td className="py-3 px-2 text-right font-financial font-bold text-[#0F172A] whitespace-nowrap">
+                        {formatMoney(p.total_amount, currencyCode)}
+                      </td>
+                      <td className="py-3 px-2 text-right font-financial font-bold whitespace-nowrap">
+                        {balanceDue > 0 ? (
+                          <span className="text-[#D97706]">{formatMoney(balanceDue, currencyCode)}</span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            p.status === "Paid" || p.status === "Closed"
+                              ? "bg-emerald-50 text-[#10B981]"
+                              : p.status === "Void"
+                                ? "bg-rose-50 text-[#E11D48]"
+                                : "bg-amber-50 text-[#D97706]"
+                          }`}
+                        >
+                          {p.status}
+                        </span>
+                      </td>
+                      <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          {(p.doc_type === "Quote" || p.doc_type === "Order") && (
+                            <button
+                              disabled={convertingId === p.id}
+                              onClick={() => handleConvert(p)}
+                              title="Convert to Purchase Bill"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#0F172A] text-white text-[10px] font-semibold hover:bg-slate-800 disabled:opacity-50"
+                            >
+                              <ArrowRightCircle className="w-3 h-3 text-[#10B981]" />
+                              Bill
+                            </button>
+                          )}
+                          {p.doc_type === "Bill" && p.status === "Open" && (
+                            <button
+                              onClick={() => onPayBillFor(p.card_id)}
+                              title="Pay Bill"
+                              className="p-1.5 rounded-md text-[#D97706] hover:bg-amber-50"
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {p.doc_type === "Bill" && (
+                            <button
+                              onClick={() => onCreateReturnFor(p.card_id)}
+                              title="Create Debit Note / Return"
+                              className="p-1.5 rounded-md text-slate-400 hover:text-[#D97706] hover:bg-amber-50"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleOpenDetail(p.id, "document")}
+                            title="Preview / Print Bill"
+                            className="p-1.5 rounded-md text-slate-400 hover:text-[#0F172A] hover:bg-slate-100"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                          {p.journal_entry_id && (
+                            <button
+                              onClick={() => handleOpenDetail(p.id, "journal")}
+                              title="View Posted Journal"
+                              className="p-1.5 rounded-md text-slate-400 hover:text-[#D97706] hover:bg-amber-50"
+                            >
+                              <BookOpen className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

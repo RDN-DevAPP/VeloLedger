@@ -1,0 +1,28 @@
+[package]
+name = "veloledger"
+version = "1.0.0"
+description = "VeloLedger — Modern, high-speed offline-first desktop accounting application"
+authors = ["RDN-devApp"]
+edition = "2021"
+
+[lib]
+name = "veloledger_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+rust_xlsxwriter = "0.79"
+argon2 = "0.5"
+getrandom = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

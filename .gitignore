@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Frontend build
+dist/
+dist-ssr/
+
+# Rust / Tauri build
+src-tauri/target/
+release/
+
+# Local SQLite databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.local

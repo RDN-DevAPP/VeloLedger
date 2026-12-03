@@ -1,0 +1,855 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Panduan Pengguna VeloLedger v1.0.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-800: #1E293B;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --muted: #64748B;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.68;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      color: var(--navy);
+      margin-top: 0;
+      letter-spacing: -0.015em;
+    }
+
+    code, kbd, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      background: #F1F5F9;
+      color: var(--navy);
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      border: 1px solid #E2E8F0;
+    }
+
+    kbd {
+      display: inline-block;
+      background: #F8FAFC;
+      color: var(--navy);
+      border: 1px solid #CBD5E1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.84em;
+      font-weight: 700;
+    }
+
+    .toolbar-floating {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-print {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-print:hover { background: var(--emerald-dark); }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Cover Page */
+    .cover {
+      background: linear-gradient(145deg, #090E1A 0%, #0F172A 60%, #132238 100%);
+      color: #F8FAFC;
+      border-radius: 20px;
+      padding: 52px 48px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: -60px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(217, 119, 6, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cover-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-logo-wrap {
+      width: 66px;
+      height: 66px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .cover-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .cover h1 {
+      color: #FFFFFF;
+      font-size: 34px;
+      line-height: 1.18;
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+
+    .cover-sub {
+      color: #CBD5E1;
+      font-size: 15px;
+      max-width: 600px;
+      margin: 0 0 32px;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 22px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-meta-item label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94A3B8;
+      margin-bottom: 4px;
+    }
+
+    .cover-meta-item strong {
+      font-size: 13px;
+      color: #FFFFFF;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .chapter-tag {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      border: 1px solid #A7F3D0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    p { margin: 0 0 11px; }
+
+    ul, ol {
+      margin: 6px 0 14px;
+      padding-left: 20px;
+    }
+
+    li { margin-bottom: 5px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 11px;
+      padding: 12px 15px;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+
+    .callout-tip {
+      background: var(--emerald-soft);
+      border-left: 4px solid var(--emerald);
+      color: #065F46;
+    }
+
+    .callout-warn {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      color: #92400E;
+    }
+
+    .callout strong { color: inherit; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 9px 11px;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+    }
+
+    thead th:first-child { border-top-left-radius: 8px; }
+    thead th:last-child { border-top-right-radius: 8px; }
+
+    tbody td {
+      padding: 8px 11px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+
+    .center { text-align: center; }
+
+    /* TOC */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .toc-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #34D399;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .formula-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      margin: 12px 0 16px;
+      text-align: center;
+      border-left: 4px solid var(--emerald);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .badge-pass { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .badge-warn { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .badge-err  { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      background: #F8FAFC;
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .doc-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* Print / PDF Rules */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 13mm;
+    }
+
+    @media print {
+      body { background: #FFFFFF; font-size: 11.5px; line-height: 1.55; }
+      .toolbar-floating { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .cover {
+        border-radius: 14px;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0;
+        padding: 46px 40px;
+      }
+      .section {
+        box-shadow: none;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin-bottom: 16px;
+      }
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      table, tr, .callout, .faq-item, .formula-box {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar-floating">
+    <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="container">
+    <!-- COVER PAGE -->
+    <section class="cover">
+      <div class="cover-brand">
+        <div class="cover-logo-wrap">
+          <img src="data:image/png;base64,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" alt="Logo VeloLedger" />
+        </div>
+        <div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#fff;">VeloLedger</div>
+          <div style="font-size:12px;color:#34D399;font-family:'JetBrains Mono',monospace;">OFFLINE-FIRST DESKTOP ACCOUNTING</div>
+        </div>
+      </div>
+
+      <span class="cover-badge">Buku Panduan Resmi · v1.0.0 Production</span>
+      <h1>Buku Panduan Pengguna<br />VeloLedger v1.0.0</h1>
+      <p class="cover-sub">
+        Panduan lengkap langkah demi langkah untuk mengelola pembukuan berpasangan, kas &amp; bank,
+        persediaan perpetual, penjualan, pembelian, multi-mata uang, laporan keuangan PSAK/MYOB,
+        keamanan RBAC, backup <code>.vlb</code>, serta tutup buku akhir tahun.
+      </p>
+
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <label>Mesin Aplikasi</label>
+          <strong>Rust + Tauri v2 + SQLite</strong>
+        </div>
+        <div class="cover-meta-item">
+          <label>Presisi Akuntansi</label>
+          <strong>i64 / i128 Nol Pembulatan</strong>
+        </div>
+        <div class="cover-meta-item">
+          <label>Bahasa Antarmuka</label>
+          <strong>Bilingual (ID | EN)</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENGENALAN & DAFTAR ISI -->
+    <section class="section" id="pengenalan">
+      <span class="chapter-tag">Pengenalan</span>
+      <h2>Tentang VeloLedger, Instalasi &amp; Login Pertama</h2>
+
+      <p>
+        <strong>VeloLedger v1.0.0</strong> adalah aplikasi akuntansi desktop modern berkecepatan tinggi
+        yang terinspirasi dari MYOB Accounting/Premier dan dibangun menggunakan <strong>Rust</strong>
+        serta database <strong>SQLite</strong> lokal (<em>offline-first</em>). Seluruh data keuangan tersimpan aman
+        di komputer Anda tanpa bergantung pada koneksi internet.
+      </p>
+
+      <ul>
+        <li><strong>Presisi Integer Mutlak (Nol Selisih Pembulatan):</strong> Semua nilai uang disimpan dalam satuan terkecil (<code>i64</code>/<code>i128</code>), tanpa <em>floating-point</em>, sehingga Total Debit dan Total Kredit selalu seimbang tepat hingga satuan sen.</li>
+        <li><strong>Pembukuan Berpasangan Atomik:</strong> Setiap faktur, tagihan, pembayaran, stok opname, hingga tutup buku berjalan dalam satu transaksi SQLite atomik.</li>
+        <li><strong>Keamanan Enterprise Lokal:</strong> Enkripsi kata sandi <strong>Argon2id</strong>, kontrol peran <strong>RBAC</strong>, jejak audit (<em>Audit Trail</em>), kunci periode (<em>Period Lock</em>), dan cadangan online berformat <code>.vlb</code>.</li>
+        <li><strong>Bilingual &amp; Mode Gelap/Terang:</strong> Ganti bahasa <strong>Bahasa Indonesia (<code>ID</code>)</strong> atau <strong>English (<code>EN</code>)</strong> serta <em>Light/Dark Mode</em> kapan saja melalui <em>TopBar</em>.</li>
+      </ul>
+
+      <h3>Spesifikasi Sistem &amp; Instalasi</h3>
+      <table>
+        <thead>
+          <tr><th>Komponen</th><th>Spesifikasi Minimum</th><th>Rekomendasi</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Sistem Operasi</strong></td><td>Windows 10 (64-bit) / macOS 12 / Linux</td><td>Windows 11 (64-bit)</td></tr>
+          <tr><td><strong>Runtime WebView</strong></td><td>Microsoft Edge WebView2 (bawaan Windows 10/11)</td><td>Versi terbaru</td></tr>
+          <tr><td><strong>RAM &amp; Penyimpanan</strong></td><td>4 GB RAM · 150 MB ruang kosong</td><td>8 GB RAM · 500 MB+ (untuk backup <code>.vlb</code>)</td></tr>
+          <tr><td><strong>Resolusi Layar</strong></td><td><code>1024 × 680</code> piksel</td><td><code>1280 × 800</code> piksel atau Full HD</td></tr>
+        </tbody>
+      </table>
+
+      <ol>
+        <li><strong>Via Installer (<code>.msi</code> / <code>-setup.exe</code>):</strong> Jalankan file installer hingga selesai lalu buka <strong>VeloLedger</strong> dari Start Menu / ikon desktop.</li>
+        <li><strong>Via Binary Portabel (<code>veloledger.exe</code>):</strong> Klik dua kali <code>veloledger.exe</code>. Database lokal <code>veloledger.sqlite</code> dibuat otomatis di folder <em>AppData</em>.</li>
+      </ol>
+
+      <h3>Login Pertama Kali</h3>
+      <table>
+        <thead>
+          <tr><th>Kredensial Bawaan</th><th>Nilai</th><th>Keterangan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Username</strong></td><td><code>admin</code></td><td>Administrator sistem awal</td></tr>
+          <tr><td><strong>Password</strong></td><td><code>admin123</code></td><td>Wajib segera diganti saat login pertama</td></tr>
+          <tr><td><strong>Role</strong></td><td><code>Admin</code></td><td>Akses penuh seluruh modul &amp; pengaturan</td></tr>
+        </tbody>
+      </table>
+
+      <ol>
+        <li>Pilih bahasa tampilan melalui tombol <code>ID | EN</code> di sudut kanan atas layar login.</li>
+        <li>Masukkan <code>admin</code> dan <code>admin123</code>, lalu klik <strong>Masuk (Sign In)</strong>.</li>
+        <li>Pada layar <strong>Rekomendasi Keamanan</strong>, masukkan kata sandi pribadi baru (minimal 6 karakter), ketik ulang di kolom konfirmasi, lalu klik <strong>Perbarui &amp; Lanjutkan</strong>.</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <strong>Penting:</strong> Jangan gunakan kata sandi bawaan <code>admin123</code> untuk pembukuan produksi. Selalu ganti kata sandi dan buat akun terpisah sesuai peran staf Anda.
+      </div>
+
+      <h3>Daftar Isi</h3>
+      <div class="toc-grid">
+        <a class="toc-item" href="#bab1"><span class="toc-num">01</span>Setup Awal Perusahaan (First-Run)</a>
+        <a class="toc-item" href="#bab2"><span class="toc-num">02</span>Navigasi, Command Centre &amp; Shortcuts</a>
+        <a class="toc-item" href="#bab3"><span class="toc-num">03</span>Transaksi Harian (Accounts, Banking, Card)</a>
+        <a class="toc-item" href="#bab4"><span class="toc-num">04</span>Persediaan, Penjualan, Pembelian &amp; Kurs</a>
+        <a class="toc-item" href="#bab5"><span class="toc-num">05</span>Laporan Keuangan, Analisis &amp; Export</a>
+        <a class="toc-item" href="#bab6"><span class="toc-num">06</span>Keamanan RBAC, Auditor, Backup &amp; Closing</a>
+        <a class="toc-item" href="#bab7"><span class="toc-num">07</span>Troubleshooting &amp; FAQ</a>
+      </div>
+    </section>
+
+    <!-- BAB 1 -->
+    <section class="section page-break" id="bab1">
+      <span class="chapter-tag">Bab 1</span>
+      <h2>Setup Awal Perusahaan (First-Run Setup)</h2>
+
+      <h3>1.1 Company Setup Wizard (3 Langkah)</h3>
+      <ol>
+        <li><strong>Info Perusahaan (<em>Company Info</em>):</strong> Isi Nama Perusahaan (wajib), alamat, telepon, email, <strong>NPWP</strong>, dan mata uang dasar (bawaan <code>IDR</code>). Klik <strong>Lanjut</strong>.</li>
+        <li><strong>Periode Akuntansi (<em>Accounting Period</em>):</strong> Tentukan <em>Fiscal Year</em> (mis. <code>2026</code>), bulan akhir tahun buku (bawaan Desember / <code>12</code>), <em>Conversion Month</em> (bulan awal pemakaian VeloLedger), serta pilihan <strong>12</strong> atau <strong>13 periode</strong> (periode ke-13 khusus penyesuaian audit).</li>
+        <li><strong>Templat Daftar Akun (<em>CoA Template</em>):</strong>
+          <ul>
+            <li><code>Indonesian Trading &amp; Service (MYOB Standard)</code> <em>(Direkomendasikan)</em>: 50+ akun lengkap kode <code>1-0000</code>–<code>9-1200</code>, PPN 11%, NT 0%, dan seluruh <em>Linked Accounts</em>.</li>
+            <li><code>Indonesian Service &amp; Consulting</code>: 45+ akun untuk perusahaan jasa/konsultan tanpa akun persediaan.</li>
+            <li><code>Minimal Core Ledger</code>: 29 akun inti untuk membangun struktur CoA kustom dari nol.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>1.2 Mengelola Daftar Akun (<em>Chart of Accounts</em>)</h3>
+      <p>Buka <strong>Akun &amp; Jurnal (Accounts) → Daftar Akun (Accounts List)</strong>. Struktur kode mengikuti standar MYOB: <code>1</code> Asset, <code>2</code> Liability, <code>3</code> Equity, <code>4</code> Income, <code>5</code> Cost of Sales, <code>6</code> Expense, <code>8</code> Other Income, <code>9</code> Other Expense.</p>
+      <ul>
+        <li><strong>Akun Header:</strong> Akun induk pengelompokan yang otomatis menjumlahkan saldo akun anak di bawahnya. <em>Tidak dapat</em> diposting transaksi langsung.</li>
+        <li><strong>Akun Detail:</strong> Akun operasional yang dapat diposting transaksi jurnal, kas/bank, faktur, maupun tagihan.</li>
+      </ul>
+      <p>Untuk menambah akun, klik <strong>+ New Account</strong>, pilih tipe (<code>Header</code>/<code>Detail</code>), klasifikasi, <em>Sub-Type</em>, akun induk, kode akun unik (mis. <code>1-1150</code>), dan nama akun, lalu simpan.</p>
+
+      <h3>1.3 Mengisi Saldo Awal (<em>Account Opening Balances</em>)</h3>
+      <ol>
+        <li>Buka <strong>Akun &amp; Jurnal → Saldo Awal (Opening Balances)</strong>.</li>
+        <li>Input saldo awal masing-masing akun Detail (Kas/Bank, Piutang, Persediaan, Utang, Modal, dsb.).</li>
+        <li>Pastikan indikator <strong>Amount Left to be Allocated</strong> mencapai tepat <code>Rp 0,00</code> sesuai persamaan:</li>
+      </ol>
+      <div class="formula-box">Total Aset = Total Kewajiban + Total Ekuitas &nbsp;→&nbsp; Selisih = Rp 0,00</div>
+      <ol start="4">
+        <li>Klik <strong>Save Opening Balances</strong>.</li>
+      </ol>
+
+      <div class="callout callout-tip">
+        <strong>Tips:</strong> Jika saldo awal Anda belum seimbang, periksa apakah akun kontra (seperti <em>Akumulasi Penyusutan</em>) telah diisi dengan tanda minus atau apakah saldo Modal/Laba Ditahan sudah dimasukkan.
+      </div>
+
+      <h3>1.4 Kode Pajak (<em>Tax Codes</em>) &amp; <em>Linked Accounts</em></h3>
+      <ul>
+        <li><strong>Kode Pajak:</strong> Buka <strong>Pengaturan → Kode Pajak (Tax Codes)</strong>. Bawaan tersedia <code>PPN</code> (<code>11%</code>) dan <code>NT</code> (<code>0%</code>). Anda dapat menambahkan kode baru (mis. <code>PPH23</code> <code>2%</code>) dan memilih akun pajak keluaran serta pajak masukan.</li>
+        <li><strong>Akun Tertaut:</strong> Buka <strong>Pengaturan → Akun Tertaut (Linked Accounts)</strong> untuk memastikan akun otomatis bagi <em>Accounts</em> (Laba Ditahan <code>3-8000</code>, Historical Balancing), <em>Sales</em> (Piutang Usaha <code>1-1200</code>, Bank Penerimaan), dan <em>Purchases</em> (Utang Usaha <code>2-1100</code>, Bank Pembayaran) telah terpasang benar.</li>
+      </ul>
+    </section>
+
+    <!-- BAB 2 -->
+    <section class="section page-break" id="bab2">
+      <span class="chapter-tag">Bab 2</span>
+      <h2>Navigasi, Command Centre &amp; Pintasan Keyboard</h2>
+
+      <h3>2.1 Elemen Antarmuka Utama</h3>
+      <ul>
+        <li><strong>Sidebar (Kiri):</strong> Navigasi 9 modul utama (<em>Pusat Kendali, Akun &amp; Jurnal, Kas &amp; Bank, Penjualan, Pembelian, Persediaan, Kartu Kontak, Laporan, Pengaturan</em>) yang otomatis menyesuaikan peran RBAC pengguna.</li>
+        <li><strong>TopBar (Atas):</strong> Identitas perusahaan, NPWP, Tahun Fiskal (<code>TB/FY 2026</code>), tombol <strong>Cari Transaksi</strong>, <strong>Pencarian Cepat</strong> (<code>Ctrl+K</code>), pemilih bahasa <code>ID | EN</code>, tombol <strong>Shortcuts</strong> (<code>?</code>), tombol <strong>Dark / Light Mode</strong>, serta profil pengguna &amp; tombol <strong>Keluar</strong>.</li>
+        <li><strong>Pusat Kendali (<em>Command Centre</em>):</strong> Menampilkan 4 kartu KPI langsung (<em>Kas &amp; Bank, Total Aset, Total Kewajiban, Total Ekuitas</em>), diagram alir interaktif per modul, serta panel <strong>To Do List</strong> (daftar otomatis faktur/tagihan jatuh tempo dan barang stok menipis).</li>
+        <li><strong>Find Transactions:</strong> Pencarian lintas seluruh modul berdasarkan tanggal, memo, nomor referensi, akun, kontak, sumber modul, atau nominal rupiah tepat.</li>
+      </ul>
+
+      <h3>2.2 Tabel Lengkap Keyboard Shortcuts</h3>
+      <table>
+        <thead>
+          <tr><th style="width:24%;">Pintasan</th><th>Fungsi</th><th style="width:28%;">Hak Akses Peran</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Buka Pencarian Cepat (<em>Quick Search / Command Palette</em>)</td><td>Semua peran</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></td><td>Buka <em>Find Transactions</em> lintas seluruh jurnal</td><td>Semua peran</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>J</kbd></td><td>Catat <strong>Jurnal Umum Baru</strong> (<em>Record Journal Entry</em>)</td><td><code>Admin</code>, <code>Accountant</code></td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>I</kbd></td><td>Buat <strong>Faktur Penjualan Baru</strong> (<em>Enter Sales</em>)</td><td><code>Admin</code>, <code>Accountant</code>, <code>Cashier</code></td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>Buat <strong>Tagihan Pembelian Baru</strong> (<em>Enter Purchases</em>)</td><td><code>Admin</code>, <code>Accountant</code>, <code>Cashier</code></td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>R</kbd></td><td>Buka <strong>Laporan &amp; Analitik Keuangan</strong></td><td><code>Admin</code>, <code>Accountant</code>, <code>Viewer</code></td></tr>
+          <tr><td><kbd>?</kbd> atau <kbd>Ctrl</kbd> + <kbd>/</kbd></td><td>Tampilkan / tutup Panduan Pintasan Keyboard</td><td>Semua peran</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Tutup modal atau dialog aktif</td><td>Semua peran</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- BAB 3 -->
+    <section class="section page-break" id="bab3">
+      <span class="chapter-tag">Bab 3</span>
+      <h2>Transaksi Harian (Accounts, Banking &amp; Card File)</h2>
+
+      <h3>3.1 Kartu Kontak (<em>Card File</em>)</h3>
+      <ol>
+        <li>Buka menu <strong>Kartu Kontak (Card File)</strong> dan klik <strong>+ Kontak Baru (New Card)</strong>.</li>
+        <li>Pilih tipe: <code>Pelanggan (Customer)</code>, <code>Pemasok (Supplier)</code>, <code>Karyawan (Employee)</code>, atau <code>Pribadi (Personal)</code>. Kode otomatis terbentuk (mis. <code>CUST-001</code>, <code>SUPP-001</code>).</li>
+        <li>Lengkapi nama, telepon, email, alamat, NPWP, batas kredit, dan termin pembayaran (bawaan <code>30</code> hari), lalu simpan.</li>
+        <li>Klik ikon mata (<em>Inspect</em>) pada baris kontak untuk meninjau seluruh histori transaksi terkait.</li>
+      </ol>
+
+      <h3>3.2 Jurnal Umum &amp; Jurnal Transaksi (<em>Accounts</em>)</h3>
+      <ol>
+        <li>Buka <strong>Akun &amp; Jurnal → Catat Jurnal Umum (Record Journal)</strong> atau tekan <kbd>Ctrl</kbd>+<kbd>J</kbd>.</li>
+        <li>Nomor dokumen (<code>GJ-2026-0001</code>) otomatis dibuat. Masukkan tanggal, referensi, dan memo.</li>
+        <li>Isi minimal 2 baris akun <em>Detail</em> (Debit &amp; Kredit). Aktifkan opsi pemisahan pajak otomatis jika memakai kode <code>PPN</code>.</li>
+        <li>Pastikan <strong>Out of Balance = <code>Rp 0,00</code></strong> lalu klik <strong>Record Journal</strong>.</li>
+      </ol>
+      <p>Untuk meninjau atau membatalkan jurnal, buka tab <strong>Jurnal Transaksi (Transaction Journal)</strong>, klik jurnal yang dimaksud, lalu gunakan tombol <strong>Void</strong>. Pembatalan tetap menyimpan baris riwayat berstatus <code>Void</code> sebagai jejak audit sambil membalikkan saldo akun secara atomik.</p>
+
+      <h3>3.3 Kas &amp; Bank (<em>Banking</em>) &amp; Rekonsiliasi Bank</h3>
+      <ul>
+        <li><strong>Kas Keluar (<em>Spend Money</em> — <code>CD</code>):</strong> Pengeluaran operasional langsung (gaji, sewa, listrik, internet) dari rekening kas/bank. Mendukung <em>Tax Inclusive/Exclusive</em>.</li>
+        <li><strong>Kas Masuk (<em>Receive Money</em> — <code>CR</code>):</strong> Penerimaan kas langsung di luar faktur piutang (bunga bank, setoran modal, pendapatan lain-lain).</li>
+        <li><strong>Transfer Dana (<em>Transfer Money</em> — <code>TR</code>):</strong> Pemindahan saldo antar rekening kas/bank (mis. BCA → Mandiri atau Kas Kecil).</li>
+        <li><strong>Buku Kas/Bank (<em>Bank Register</em>):</strong> Tampilan mutasi masuk/keluar real-time beserta <em>Running Balance</em>.</li>
+      </ul>
+
+      <p><strong>Langkah Rekonsiliasi Bank (<em>Reconcile Accounts</em>):</strong></p>
+      <ol>
+        <li>Buka <strong>Kas &amp; Bank → Rekonsiliasi Bank (Reconcile Accounts)</strong>.</li>
+        <li>Pilih rekening bank, masukkan <strong>Statement Date</strong> dan <strong>New Statement Balance</strong> sesuai rekening koran bank.</li>
+        <li>Centang seluruh transaksi yang tertera pada rekening koran bank.</li>
+        <li>Pastikan nilai <strong>Out of Balance</strong> menunjukkan tepat <strong><code>Rp 0,00</code></strong>, lalu klik <strong>Reconcile</strong>.</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <strong>Penting:</strong> Baris transaksi yang sudah direkonsiliasi akan terkunci otomatis dan tidak dapat di-Void demi menjaga kecocokan dengan rekening koran bank.
+      </div>
+    </section>
+
+    <!-- BAB 4 -->
+    <section class="section page-break" id="bab4">
+      <span class="chapter-tag">Bab 4</span>
+      <h2>Persediaan, Penjualan, Pembelian &amp; Multi-Currency</h2>
+
+      <h3>4.1 Persediaan Perpetual &amp; Stok Opname (<em>Inventory</em>)</h3>
+      <ol>
+        <li>Buka <strong>Persediaan → Daftar Barang (Items List)</strong> dan klik <strong>+ New Item</strong>.</li>
+        <li>Isi kode (<code>BRG-001</code>), nama, satuan, harga beli/jual standar, dan <em>Min Stock Level</em>.</li>
+        <li>Aktifkan profil item: <code>I Buy This Item</code>, <code>I Sell This Item</code>, dan <code>I Inventory This Item</code>.</li>
+        <li>Pilih 3 akun tertaut: <em>Cost of Sales</em> (<code>5-1100</code>), <em>Income</em> (<code>4-1100</code>), dan <em>Inventory Asset</em> (<code>1-1300</code>).</li>
+      </ol>
+      <div class="formula-box">
+        HPP Rata-Rata Baru = (Nilai Stok Lama + Total Beli Bersih Baru) ÷ (Qty Lama + Qty Beli Baru)
+      </div>
+      <ul>
+        <li><strong>Kartu Stok:</strong> Klik ikon mata pada barang untuk melihat riwayat keluar/masuk, nomor referensi, saldo qty, dan perubahan <em>Average Cost</em>.</li>
+        <li><strong>Penyesuaian &amp; Stok Opname:</strong> Gunakan tab <strong>Penyesuaian Stok (Adjust Inventory)</strong> untuk koreksi manual, atau <strong>Stok Opname (Count Inventory)</strong> untuk memasukkan jumlah fisik gudang — sistem otomatis memposting selisih ke jurnal <code>OPN-YYYY-NNNN</code>.</li>
+      </ul>
+
+      <h3>4.2 Penjualan (<em>Sales</em>) &amp; Terima Pembayaran</h3>
+      <ul>
+        <li><strong>Quote (<code>QT</code>) &amp; Order (<code>SO</code>):</strong> Penawaran/pesanan pelanggan yang <em>belum</em> memengaruhi stok atau Buku Besar sampai Anda klik <strong>Convert to Invoice</strong> di <em>Sales Register</em>.</li>
+        <li><strong>Invoice (<code>INV</code>):</strong> Mendukung <strong>Item Layout</strong> (otomatis memotong stok &amp; mencatat jurnal HPP) dan <strong>Service Layout</strong> (penjualan jasa). Mendukung diskon persen dan opsi <em>Tax Inclusive</em>.</li>
+        <li><strong>Credit Note (<code>CN</code>):</strong> Retur penjualan yang mengurangi Piutang Usaha, mengurangi Penjualan/PPN Keluaran, dan mengembalikan stok ke gudang.</li>
+        <li><strong>Terima Pembayaran (<em>Receive Payments</em> — <code>RCP</code>):</strong> Pilih pelanggan &amp; bank tujuan, alokasikan pembayaran sebagian atau penuh ke faktur <code>Open</code>, lalu rekam. Status otomatis menjadi <code>Paid</code> saat lunas.</li>
+      </ul>
+
+      <h3>4.3 Pembelian (<em>Purchases</em>) &amp; Bayar Tagihan</h3>
+      <ul>
+        <li><strong>Quote (<code>PQ</code>) &amp; Order (<code>PO</code>):</strong> Pesanan ke pemasok (konversi menjadi tagihan melalui <em>Purchases Register → Convert to Bill</em>).</li>
+        <li><strong>Bill (<code>BILL</code>):</strong> Tagihan resmi pemasok yang menambah stok, memperbarui <em>Moving Average Cost</em>, mencatat PPN Masukan, dan menambah Utang Usaha (AP).</li>
+        <li><strong>Debit Note (<code>DN</code>):</strong> Retur pembelian ke pemasok yang mengurangi stok, PPN Masukan, dan Utang Usaha.</li>
+        <li><strong>Bayar Tagihan (<em>Pay Bills</em> — <code>PAY</code>):</strong> Pilih pemasok &amp; bank pembayaran, alokasikan ke tagihan <code>Open</code>, lalu klik <strong>Record Payment</strong>.</li>
+      </ul>
+
+      <h3>4.4 Transaksi Multi-Currency (Mata Uang Asing)</h3>
+      <ol>
+        <li>Kelola daftar mata uang &amp; kurs di <strong>Pengaturan → Mata Uang (Currencies)</strong> (bawaan: <code>IDR</code>, <code>USD</code>, <code>SGD</code>, <code>AUD</code>).</li>
+        <li>Pada form <strong>Buat Penjualan</strong> atau <strong>Buat Pembelian</strong>, pilih <strong>Currency</strong> (mis. <code>USD</code>) dan sesuaikan <strong>Rate → IDR</strong> bila diperlukan.</li>
+        <li>Masukkan harga satuan dalam mata uang asing; estimasi nilai <code>IDR</code> tampil langsung di bawah form. Buku Besar &amp; Piutang/Utang diposting otomatis dalam <code>IDR</code> (matematika integer <code>i128</code>), sementara cetak pratinjau menampilkan nilai asli (<code>USD</code>) sekaligus nilai dasar (<code>IDR</code>).</li>
+      </ol>
+    </section>
+
+    <!-- BAB 5 -->
+    <section class="section page-break" id="bab5">
+      <span class="chapter-tag">Bab 5</span>
+      <h2>Laporan Keuangan, Analisis &amp; Export</h2>
+
+      <h3>5.1 Laporan Keuangan Real-Time</h3>
+      <p>Buka <strong>Laporan (Reports)</strong> atau tekan <kbd>Ctrl</kbd>+<kbd>R</kbd>, tentukan rentang tanggal / tanggal posisi, lalu pilih tab:</p>
+      <table>
+        <thead>
+          <tr><th style="width:28%;">Tab Laporan</th><th>Fungsi &amp; Isi Utama</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Laba Rugi (<em>Profit &amp; Loss</em>)</strong></td><td>Pendapatan − HPP = <strong>Laba Kotor</strong> − Beban Operasional = <strong>Laba Usaha</strong> +/− Pendapatan/Beban Lain = <strong>Laba Bersih</strong>, dilengkapi kolom <code>% of Sales</code>.</td></tr>
+          <tr><td><strong>Neraca (<em>Balance Sheet</em>)</strong></td><td>Aset, Kewajiban, dan Ekuitas per tanggal tertentu. Otomatis menyuntikkan <em>Current Year Earnings</em> agar <code>Aset == Kewajiban + Ekuitas</code>.</td></tr>
+          <tr><td><strong>Neraca Saldo (<em>Trial Balance</em>)</strong></td><td>Saldo Awal, Mutasi Periode, dan Saldo Akhir seluruh akun Detail dengan verifikasi keseimbangan total Debit == Kredit.</td></tr>
+          <tr><td><strong>Arus Kas (<em>Cash Flow</em>)</strong></td><td>Arus kas metode langsung/terkategori: Aktivitas Operasi, Investasi, dan Pendanaan + rekonsiliasi saldo kas awal ke kas akhir.</td></tr>
+          <tr><td><strong>Buku Besar (<em>General Ledger</em>)</strong></td><td>Mutasi rinci per akun beserta saldo berjalan (semua akun atau satu akun pilihan).</td></tr>
+          <tr><td><strong>Umur Piutang / Utang (<em>AR/AP Aging</em>)</strong></td><td>Pengelompokan faktur/tagihan belum lunas ke kolom <em>Current</em>, <code>1–30</code>, <code>31–60</code>, <code>61–90</code>, dan <code>&gt;90 Hari</code>.</td></tr>
+          <tr><td><strong>Valuasi Stok (<em>Inventory Valuation</em>)</strong></td><td>Perbandingan total nilai seluruh barang persediaan terhadap saldo akun GL Persediaan Barang.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.2 Dashboard Analisis Bisnis &amp; Rasio Keuangan</h3>
+      <p>Tab <strong>Analisis Bisnis (Analysis)</strong> menampilkan grafik batang Pendapatan vs Beban 12 bulan, tren Laba Bersih, peringkat 5 Pelanggan &amp; 5 Produk Teratas, serta rasio keuangan: <em>Gross Profit Margin</em>, <em>Net Profit Margin</em>, dan <em>Current Ratio</em>.</p>
+
+      <h3>5.3 Ekspor Excel (<code>.xlsx</code>), CSV &amp; Cetak PDF</h3>
+      <ul>
+        <li><strong>Ekspor Excel (<code>.xlsx</code>):</strong> Klik <strong>Ekspor Excel (.xlsx)</strong> untuk membuat file spreadsheet profesional lengkap dengan kop perusahaan, NPWP, angka akuntansi terformat, dan baris total cetak tebal.</li>
+        <li><strong>CSV:</strong> Klik <strong>CSV</strong> untuk integrasi dengan alat analisis lain (dilindungi dari injeksi formula).</li>
+        <li><strong>Cetak / PDF:</strong> Klik <strong>Cetak / PDF</strong> lalu pilih <em>Save as PDF</em>. Layout cetak otomatis menampilkan logo VeloLedger, kop perusahaan, serta blok tanda tangan (<em>Dibuat Oleh, Diperiksa Oleh, Disetujui Oleh</em>).</li>
+      </ul>
+    </section>
+
+    <!-- BAB 6 -->
+    <section class="section page-break" id="bab6">
+      <span class="chapter-tag">Bab 6</span>
+      <h2>Pemeliharaan Data, Keamanan &amp; Tutup Buku</h2>
+
+      <h3>6.1 Manajemen User, Hak Akses (RBAC) &amp; Jejak Audit</h3>
+      <p>Kelola akun di <strong>Pengaturan → Pengguna &amp; RBAC</strong> (khusus <code>Admin</code>). Seluruh aturan RBAC divalidasi langsung di sisi Rust backend:</p>
+      <table>
+        <thead>
+          <tr><th>Modul / Hak Akses</th><th class="center">Admin</th><th class="center">Accountant</th><th class="center">Cashier</th><th class="center">Viewer</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pusat Kendali &amp; Cari Transaksi</td><td class="center">✅</td><td class="center">✅</td><td class="center">✅</td><td class="center">✅</td></tr>
+          <tr><td>Penjualan, Pembelian, Persediaan, Kartu Kontak, Pembayaran</td><td class="center">✅</td><td class="center">✅</td><td class="center">✅</td><td class="center">👁️ Baca</td></tr>
+          <tr><td>Daftar Akun, Jurnal Umum, Kas &amp; Bank, Rekonsiliasi</td><td class="center">✅</td><td class="center">✅</td><td class="center">❌</td><td class="center">👁️ Baca</td></tr>
+          <tr><td>Laporan Keuangan, Analisis &amp; Company Data Auditor</td><td class="center">✅</td><td class="center">✅</td><td class="center">❌</td><td class="center">✅</td></tr>
+          <tr><td>Kode Pajak, Akun Tertaut &amp; Mata Uang</td><td class="center">✅</td><td class="center">✅</td><td class="center">❌</td><td class="center">❌</td></tr>
+          <tr><td>Profil Perusahaan, Pengguna RBAC, Jejak Audit, Backup/Restore, Tutup Buku</td><td class="center">✅</td><td class="center">❌</td><td class="center">❌</td><td class="center">❌</td></tr>
+        </tbody>
+      </table>
+      <p>Buka <strong>Pengaturan → Jejak Audit (Audit Trail)</strong> untuk melacak setiap login, posting jurnal, pembatalan (void), backup/restore, kunci periode, hingga tutup buku secara permanen.</p>
+
+      <h3>6.2 Company Data Auditor (6 Pemeriksaan Integritas)</h3>
+      <p>Buka <strong>Pengaturan → Auditor Data (Data Auditor)</strong> dan klik <strong>Run Audit</strong>:</p>
+      <ol>
+        <li><strong>Trial Balance Equilibrium:</strong> Memastikan Total Debit == Total Kredit.</li>
+        <li><strong>Balance Sheet Equation:</strong> Memastikan Total Aset == Total Kewajiban + Ekuitas.</li>
+        <li><strong>AR Subsidiary vs GL:</strong> Memastikan saldo bersih faktur piutang dikurangi <em>Credit Note</em> == akun GL Piutang Usaha.</li>
+        <li><strong>AP Subsidiary vs GL:</strong> Memastikan saldo bersih tagihan utang dikurangi <em>Debit Note</em> == akun GL Utang Usaha.</li>
+        <li><strong>Inventory Valuation vs GL:</strong> Memastikan total valuasi seluruh SKU == akun GL Persediaan Barang.</li>
+        <li><strong>Future-Dated &amp; Negative Stock Scan:</strong> Mendeteksi jurnal bertanggal masa depan atau stok minus.</li>
+      </ol>
+      <p>
+        Status: <span class="badge badge-pass">Pass</span> Sehat &amp; seimbang ·
+        <span class="badge badge-warn">Warning</span> Perlu perhatian operasional ·
+        <span class="badge badge-err">Error</span> Terdapat selisih yang harus diperbaiki sebelum tutup buku.
+      </p>
+
+      <h3>6.3 Backup &amp; Restore Database (<code>.vlb</code>)</h3>
+      <ul>
+        <li><strong>Backup:</strong> Buka <strong>Pengaturan → Cadangkan &amp; Pulihkan</strong> → klik <strong>Backup Database (.vlb)</strong>. Menggunakan SQLite Online Backup API sehingga aman dilakukan kapan saja tanpa menutup aplikasi.</li>
+        <li><strong>Restore:</strong> Klik <strong>Restore Backup (.vlb)</strong> → pilih file <code>.vlb</code>. Sistem otomatis memvalidasi <em>magic header</em> SQLite 3 &amp; tabel VeloLedger, membuat cadangan pengaman otomatis <code>VeloLedger_PreRestore_YYYYMMDD_HHMMSS.vlb</code> terlebih dahulu, lalu memulihkan data dengan aman.</li>
+        <li><strong>Switch Company File:</strong> Klik tombol <strong>Switch Company File</strong> untuk membuka file database perusahaan lain.</li>
+      </ul>
+
+      <h3>6.4 Kunci Periode &amp; Tutup Buku Akhir Tahun (<em>Year-End Closing</em>)</h3>
+      <ol>
+        <li><strong>Kunci Periode (<em>Lock Date</em>):</strong> Di tab <strong>Tutup Buku &amp; Kunci (Year-End &amp; Locks)</strong>, masukkan tanggal kunci lalu klik <strong>Set Lock Date</strong>. Semua pencatatan, perubahan saldo awal, rekonsiliasi, maupun void pada atau sebelum tanggal tersebut akan diblokir di seluruh modul.</li>
+        <li><strong>Tutup Buku Akhir Tahun:</strong> Pastikan <em>Company Data Auditor</em> 6/6 <code>Pass</code> dan buat backup <code>.vlb</code> terlebih dahulu. Periksa pratinjau Laba Bersih di <em>Year-End Closing Wizard</em> lalu klik <strong>Close FY</strong>. Sistem otomatis memposting jurnal penutup <code>CL-YYYY-0001</code> (mengenolkan seluruh akun Laba Rugi ke Laba Ditahan <code>3-8000</code>), menaikkan tahun fiskal (<code>FY 2026 → FY 2027</code>), dan mengunci tahun buku yang ditutup.</li>
+      </ol>
+    </section>
+
+    <!-- BAB 7 -->
+    <section class="section page-break" id="bab7">
+      <span class="chapter-tag">Bab 7</span>
+      <h2>Troubleshooting &amp; FAQ</h2>
+
+      <div class="faq-item">
+        <div class="faq-q">1. Mengapa Faktur Penjualan / Tagihan Pembelian tidak bisa di-Void?</div>
+        <div>Faktur atau tagihan sudah memiliki pembayaran aktif (<em>Receive Payments</em> / <em>Pay Bills</em>). <strong>Solusi:</strong> Void dulu jurnal pembayarannya (<code>RCP-...</code> / <code>PAY-...</code>) di <em>Transaction Journal</em> agar status faktur kembali <code>Open</code>, barulah faktur/tagihan bisa di-Void.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">2. Muncul error "Fiscal period is locked through YYYY-MM-DD" saat menyimpan atau mem-void.</div>
+        <div>Tanggal transaksi berada pada atau sebelum <em>Lock Date</em> yang ditetapkan Administrator. <strong>Solusi:</strong> Gunakan tanggal pada periode aktif setelah <em>Lock Date</em> atau buat jurnal penyesuaian pada periode berjalan.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">3. Muncul error "Insufficient stock for BRG-xxx" saat membuat Faktur Penjualan.</div>
+        <div>Jumlah jual melebihi <em>Quantity on Hand</em> saat ini. <strong>Solusi:</strong> Pastikan <em>Purchase Bill</em> barang masuk sudah dicatat (ingat <em>Purchase Order</em> belum menambah stok hingga dikonversi menjadi <em>Bill</em>) atau lakukan <em>Stock Opname</em> jika stok fisik tersedia.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">4. Mengapa transaksi bank gagal di-Void dengan pesan "already been reconciled"?</div>
+        <div>Baris jurnal tersebut sudah dikunci dalam Rekonsiliasi Bank. <strong>Solusi:</strong> Jangan hapus transaksi yang sudah cocok dengan rekening koran; buatlah jurnal pembalik atau koreksi pada tanggal periode berjalan.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">5. Mengapa sebuah akun di Daftar Akun tidak bisa dihapus?</div>
+        <div>Akun sistem terkunci (<code>3-8000</code>, <code>3-9000</code>, <code>3-9999</code>), akun yang terhubung di <em>Linked Accounts</em>/<em>Tax Codes</em>, atau akun yang sudah memiliki riwayat transaksi dilindungi demi integritas laporan. <strong>Solusi:</strong> Cukup nonaktifkan (<em>Deactivate</em>) akun tersebut.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">6. Bagaimana jika staf lupa kata sandi login?</div>
+        <div>Pengguna dengan peran <code>Admin</code> dapat masuk ke <strong>Pengaturan → Pengguna &amp; RBAC</strong>, klik <strong>Edit</strong> pada akun staf tersebut, lalu isi kolom <strong>Reset password</strong>.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">7. File backup <code>.vlb</code> ditolak saat proses Restore?</div>
+        <div>File rusak atau bukan database SQLite VeloLedger yang valid. Database aktif Anda tetap terlindungi utuh. Pilih file <code>.vlb</code> hasil <em>Backup Database</em> resmi dari VeloLedger.</div>
+      </div>
+
+      <div class="doc-footer">
+        VeloLedger v1.0.0 · Buku Panduan Pengguna Resmi · Offline-First Rust Desktop Accounting
+      </div>
+    </section>
+  </div>
+</body>
+</html>

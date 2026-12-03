@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-navy: #0F172A;
+    --color-emerald: #10B981;
+    --color-amber: #D97706;
+    --color-rose: #E11D48;
+    --color-bg: #F8FAFC;
+    --color-card: #FFFFFF;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html.dark,
+  html.dark body,
+  html.dark #root {
+    background-color: #0B1120;
+    color: #F1F5F9;
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .bento-card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-card transition-all duration-200;
+  }
+
+  .bento-card-interactive {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-card transition-all duration-200 hover:border-slate-300/90 hover:shadow-elevated hover:-translate-y-[1px];
+  }
+}
+
+/* ============================================================================
+   Guided Bento-Grid Dark Mode — High-Contrast Surfaces, Hovers & Shadows
+   ============================================================================ */
+
+/* Base canvas & elevated Bento cards */
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/90 {
+  background-color: #0B1120 !important;
+}
+
+html.dark .bg-white,
+html.dark .bento-card,
+html.dark .bento-card-interactive {
+  background-color: #0F172A !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-200\/70,
+html.dark .bg-slate-200\/80 {
+  background-color: #162033 !important;
+}
+
+/* Clean dark shadows (no harsh glare on hover) */
+html.dark .shadow-card {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 1px 3px 0 rgba(0, 0, 0, 0.25) !important;
+}
+
+html.dark .shadow-elevated,
+html.dark .bento-card-interactive:hover {
+  box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-100,
+html.dark .bento-card,
+html.dark .bento-card-interactive,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(30, 41, 59, 0.9) !important;
+}
+
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-slate-300\/90:hover,
+html.dark .bento-card-interactive:hover {
+  border-color: rgba(71, 85, 105, 0.9) !important;
+}
+
+/* Text contrast in Dark Mode (including hover text!) */
+html.dark .text-\[\#0F172A\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark .hover\:text-\[\#0F172A\]:hover,
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-700:hover,
+html.dark .group:hover .group-hover\:text-\[\#0F172A\] {
+  color: #FFFFFF !important;
+}
+
+/* Neutral hover backgrounds — never flash bright white/light-slate in dark mode */
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-50\/90:hover,
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F8FAFC\]\/60:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/70:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-slate-200\/60:hover,
+html.dark .hover\:bg-slate-200\/80:hover {
+  background-color: #1E293B !important;
+}
+
+/* Semantic Soft Tints (Emerald, Amber, Rose, Sky) adapted for crisp dark contrast */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/30,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .hover\:bg-emerald-50:hover,
+html.dark .hover\:bg-emerald-100:hover {
+  background-color: rgba(16, 185, 129, 0.24) !important;
+}
+
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/70,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-200\/90 {
+  border-color: rgba(16, 185, 129, 0.32) !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-\[\#059669\] {
+  color: #34D399 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.15) !important;
+}
+
+html.dark .hover\:bg-amber-50:hover,
+html.dark .hover\:bg-amber-100:hover {
+  background-color: rgba(217, 119, 6, 0.25) !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/90 {
+  border-color: rgba(245, 158, 11, 0.34) !important;
+}
+
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-\[\#B45309\] {
+  color: #FBBF24 !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-100 {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+}
+
+html.dark .hover\:bg-rose-50:hover {
+  background-color: rgba(225, 29, 72, 0.26) !important;
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-rose-200\/90 {
+  border-color: rgba(244, 63, 94, 0.36) !important;
+}
+
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-\[\#E11D48\] {
+  color: #FB7185 !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.15) !important;
+}
+
+html.dark .border-sky-200\/80 {
+  border-color: rgba(56, 189, 248, 0.32) !important;
+}
+
+html.dark .text-sky-700 {
+  color: #38BDF8 !important;
+}
+
+/* Primary dark buttons stand out crisply against dark cards */
+html.dark button.bg-\[\#0F172A\] {
+  background-color: #1E293B !important;
+  border: 1px solid #334155;
+  color: #F8FAFC !important;
+}
+
+html.dark button.bg-\[\#0F172A\]:hover {
+  background-color: #334155 !important;
+}
+
+/* Inputs & Selects */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0B1120 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+@layer utilities {
+  .font-financial {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+}
+
+/* Subtle custom scrollbars matching fintech aesthetic */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Official Corporate Financial Print / PDF Layout */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+}
+
+.print-only {
+  display: none;
+}

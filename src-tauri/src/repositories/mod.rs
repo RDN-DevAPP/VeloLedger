@@ -1,0 +1,13 @@
+pub mod account_repo;
+pub mod banking_repo;
+pub mod card_repo;
+pub mod company_repo;
+pub mod fiscal_repo;
+pub mod inventory_repo;
+pub mod journal_repo;
+pub mod linked_account_repo;
+pub mod payment_repo;
+pub mod purchases_repo;
+pub mod sales_repo;
+pub mod security_repo;
+pub mod tax_code_repo;
