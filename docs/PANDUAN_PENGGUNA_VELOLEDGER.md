@@ -44,7 +44,7 @@ Keunggulan utama VeloLedger v1.0.0:
 | **Resolusi Layar** | `1024 × 680` piksel (minimum jendela) | `1280 × 800` piksel atau Full HD |
 
 #### Cara Instalasi di Windows (10 / 11 — 64-bit)
-1. Unduh `VeloLedger_1.0.0_x64-setup.exe` (NSIS, direkomendasikan) atau `VeloLedger_1.0.0_x64_en-US.msi` dari halaman **GitHub Releases**.
+1. Unduh langsung [**`VeloLedger_1.0.0_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe) (NSIS, direkomendasikan) atau [**`VeloLedger_1.0.0_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64_en-US.msi).
 2. Klik dua kali file installer untuk menjalankan wizard instalasi.
 3. Jika muncul peringatan **Windows Defender SmartScreen** (*"Windows protected your PC"*), klik **More info** lalu klik **Run anyway**.
 4. Ikuti petunjuk hingga selesai, lalu buka **VeloLedger** dari *Start Menu* atau ikon Desktop.
@@ -52,8 +52,8 @@ Keunggulan utama VeloLedger v1.0.0:
 
 #### Cara Instalasi di macOS (Apple Silicon & Intel)
 1. Cek jenis prosesor Mac melalui menu ** → About This Mac**:
-   - Chip **Apple M1/M2/M3/M4** → unduh `VeloLedger_1.0.0_aarch64.dmg`.
-   - Prosesor **Intel** → unduh `VeloLedger_1.0.0_x64.dmg`.
+   - Chip **Apple M1/M2/M3/M4** → unduh [**`VeloLedger_1.0.0_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg).
+   - Prosesor **Intel** → unduh [**`VeloLedger_1.0.0_x64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64.dmg).
 2. Klik dua kali file `.dmg`, lalu seret (*drag & drop*) ikon **VeloLedger.app** ke folder **Applications**.
 3. Jika saat pertama dibuka muncul peringatan Gatekeeper (*"cannot be opened because the developer cannot be verified"*):
    - Buka **System Settings → Privacy & Security**, gulir ke bawah, lalu klik **Open Anyway**; **atau**
@@ -64,21 +64,21 @@ Keunggulan utama VeloLedger v1.0.0:
 4. Jalankan **VeloLedger** dari Launchpad atau folder Applications.
 
 #### Cara Instalasi di Linux (`.deb`, `.rpm`, `.AppImage`)
-- **Ubuntu / Debian / Linux Mint (`.deb`):**
+- **Ubuntu / Debian / Linux Mint (`.deb`):** Unduh [**`VeloLedger_1.0.0_amd64.deb`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.deb)
   ```bash
   sudo apt update
-  sudo apt install ./veloledger_1.0.0_amd64.deb
+  sudo apt install ./VeloLedger_1.0.0_amd64.deb
   ```
-- **Fedora / RHEL / Rocky / AlmaLinux (`.rpm`):**
+- **Fedora / RHEL / Rocky / AlmaLinux (`.rpm`):** Unduh [**`VeloLedger-1.0.0-1.x86_64.rpm`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger-1.0.0-1.x86_64.rpm)
   ```bash
-  sudo dnf install ./veloledger-1.0.0-1.x86_64.rpm
+  sudo dnf install ./VeloLedger-1.0.0-1.x86_64.rpm
   ```
-- **Semua Distro — Portabel (`.AppImage`):**
+- **Semua Distro — Portabel (`.AppImage`):** Unduh [**`VeloLedger_1.0.0_amd64.AppImage`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.AppImage)
   ```bash
-  chmod +x veloledger_1.0.0_amd64.AppImage
-  ./veloledger_1.0.0_amd64.AppImage
+  chmod +x VeloLedger_1.0.0_amd64.AppImage
+  ./VeloLedger_1.0.0_amd64.AppImage
   ```
-  *(Jika Ubuntu 22.04/24.04 meminta FUSE, jalankan `./veloledger_1.0.0_amd64.AppImage --appimage-extract-and-run` atau pasang `libfuse2` / `libfuse2t64`.)*
+  *(Jika Ubuntu 22.04/24.04 meminta FUSE, jalankan `./VeloLedger_1.0.0_amd64.AppImage --appimage-extract-and-run` atau pasang `libfuse2` / `libfuse2t64`.)*
 
 #### Lokasi Database SQLite Lokal per OS
 | Sistem Operasi | Lokasi Database (`veloledger.sqlite`) |

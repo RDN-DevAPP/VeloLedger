@@ -19,10 +19,9 @@ Panduan ini merangkum langkah instalasi, pengaturan izin sistem operasi, migrasi
 
 ## 2. Instalasi di Windows (10 / 11)
 
-### Pilihan File Installer
-Unduh salah satu file dari halaman **[Releases](https://github.com/RDN-DevAPP/VeloLedger/releases)**:
-1. **`VeloLedger_1.0.0_x64-setup.exe` (NSIS — Direkomendasikan):** Cepat, ringan, mendukung instalasi per-pengguna tanpa hak administrator penuh.
-2. **`VeloLedger_1.0.0_x64_en-US.msi` (Windows Installer):** Cocok untuk distribusi perusahaan (*Group Policy* / IT admin).
+### Pilihan File Installer (Unduh Langsung)
+1. [**`VeloLedger_1.0.0_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe) *(NSIS — Direkomendasikan)*: Cepat, ringan, mendukung instalasi per-pengguna tanpa hak administrator penuh.
+2. [**`VeloLedger_1.0.0_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64_en-US.msi) *(Windows Installer)*: Cocok untuk distribusi perusahaan (*Group Policy* / IT admin).
 
 ### Langkah Instalasi
 1. Jalankan file installer yang sudah diunduh.
@@ -40,10 +39,10 @@ Unduh salah satu file dari halaman **[Releases](https://github.com/RDN-DevAPP/Ve
 
 ## 3. Instalasi di macOS (Apple Silicon & Intel)
 
-### Menentukan File yang Tepat
+### Menentukan File yang Tepat (Unduh Langsung)
 Klik ikon **** di pojok kiri atas → **About This Mac**:
-- Jika tertulis **Chip: Apple M1 / M2 / M3 / M4** → unduh **`VeloLedger_1.0.0_aarch64.dmg`**.
-- Jika tertulis **Processor: Intel Core ...** → unduh **`VeloLedger_1.0.0_x64.dmg`**.
+- Jika tertulis **Chip: Apple M1 / M2 / M3 / M4** → unduh [**`VeloLedger_1.0.0_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg).
+- Jika tertulis **Processor: Intel Core ...** → unduh [**`VeloLedger_1.0.0_x64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64.dmg).
 
 ### Langkah Instalasi
 1. Klik dua kali file `.dmg` yang telah diunduh.
@@ -70,12 +69,13 @@ Seret **VeloLedger.app** dari folder **Applications** ke **Trash**. Database pem
 
 ## 4. Instalasi di Linux
 
-Unduh format paket yang sesuai dengan distribusi Linux Anda dari **[Releases](https://github.com/RDN-DevAPP/VeloLedger/releases)**:
+Klik langsung paket yang sesuai dengan distribusi Linux Anda:
 
 ### A. Ubuntu / Debian / Linux Mint / Pop!_OS (`.deb`)
+Unduh langsung: [**`VeloLedger_1.0.0_amd64.deb`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.deb)
 ```bash
 sudo apt update
-sudo apt install ./veloledger_1.0.0_amd64.deb
+sudo apt install ./VeloLedger_1.0.0_amd64.deb
 ```
 **Uninstall:**
 ```bash
@@ -83,10 +83,11 @@ sudo apt remove veloledger
 ```
 
 ### B. Fedora / RHEL / Rocky Linux / AlmaLinux / openSUSE (`.rpm`)
+Unduh langsung: [**`VeloLedger-1.0.0-1.x86_64.rpm`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger-1.0.0-1.x86_64.rpm)
 ```bash
-sudo dnf install ./veloledger-1.0.0-1.x86_64.rpm
+sudo dnf install ./VeloLedger-1.0.0-1.x86_64.rpm
 ```
-*(Untuk openSUSE gunakan `sudo zypper install ./veloledger-1.0.0-1.x86_64.rpm`)*
+*(Untuk openSUSE gunakan `sudo zypper install ./VeloLedger-1.0.0-1.x86_64.rpm`)*
 
 **Uninstall:**
 ```bash
@@ -94,16 +95,17 @@ sudo dnf remove veloledger
 ```
 
 ### C. Semua Distribusi Linux — Portabel (`.AppImage`)
+Unduh langsung: [**`VeloLedger_1.0.0_amd64.AppImage`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.AppImage)
 ```bash
-chmod +x veloledger_1.0.0_amd64.AppImage
-./veloledger_1.0.0_amd64.AppImage
+chmod +x VeloLedger_1.0.0_amd64.AppImage
+./VeloLedger_1.0.0_amd64.AppImage
 ```
 
 ### Pemecahan Masalah Linux
 - **Error FUSE saat menjalankan AppImage di Ubuntu 22.04/24.04:**
   - Jalankan tanpa FUSE:
     ```bash
-    ./veloledger_1.0.0_amd64.AppImage --appimage-extract-and-run
+    ./VeloLedger_1.0.0_amd64.AppImage --appimage-extract-and-run
     ```
   - Atau pasang library FUSE: `sudo apt install libfuse2` (Ubuntu 22.04) / `sudo apt install libfuse2t64` (Ubuntu 24.04).
 - **Layar putih / kendala rendering GPU Wayland/NVIDIA:**

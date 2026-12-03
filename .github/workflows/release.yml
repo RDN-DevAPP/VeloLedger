@@ -98,9 +98,9 @@ jobs:
             - Jika muncul peringatan Gatekeeper saat pertama dibuka, buka **System Settings → Privacy & Security → Open Anyway**, atau jalankan `xattr -cr /Applications/VeloLedger.app` di Terminal.
 
             #### Linux (x64)
-            - **Ubuntu / Debian / Mint (`.deb`):** `sudo apt install ./veloledger___VERSION___amd64.deb`
-            - **Fedora / RHEL (`.rpm`):** `sudo dnf install ./veloledger-__VERSION__-1.x86_64.rpm`
-            - **Semua Distro (`.AppImage`):** `chmod +x veloledger___VERSION___amd64.AppImage && ./veloledger___VERSION___amd64.AppImage`
+            - **Ubuntu / Debian / Mint (`.deb`):** `sudo apt install ./VeloLedger___VERSION___amd64.deb`
+            - **Fedora / RHEL (`.rpm`):** `sudo dnf install ./VeloLedger-__VERSION__-1.x86_64.rpm`
+            - **Semua Distro (`.AppImage`):** `chmod +x VeloLedger___VERSION___amd64.AppImage && ./VeloLedger___VERSION___amd64.AppImage`
 
             📖 Panduan lengkap semua OS: [`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](https://github.com/RDN-DevAPP/VeloLedger/blob/main/docs/PANDUAN_INSTALASI_SEMUA_OS.md)
           releaseDraft: true
