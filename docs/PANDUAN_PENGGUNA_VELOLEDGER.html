@@ -503,23 +503,54 @@
         <li><strong>Bilingual &amp; Mode Gelap/Terang:</strong> Ganti bahasa <strong>Bahasa Indonesia (<code>ID</code>)</strong> atau <strong>English (<code>EN</code>)</strong> serta <em>Light/Dark Mode</em> kapan saja melalui <em>TopBar</em>.</li>
       </ul>
 
-      <h3>Spesifikasi Sistem &amp; Instalasi</h3>
+      <h3>Spesifikasi Sistem &amp; Instalasi (Windows, macOS &amp; Linux)</h3>
       <table>
         <thead>
           <tr><th>Komponen</th><th>Spesifikasi Minimum</th><th>Rekomendasi</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Sistem Operasi</strong></td><td>Windows 10 (64-bit) / macOS 12 / Linux</td><td>Windows 11 (64-bit)</td></tr>
-          <tr><td><strong>Runtime WebView</strong></td><td>Microsoft Edge WebView2 (bawaan Windows 10/11)</td><td>Versi terbaru</td></tr>
+          <tr><td><strong>Sistem Operasi</strong></td><td>Windows 10 (64-bit) / macOS 12+ / Ubuntu 22.04+, Fedora 38+</td><td>Windows 11 / macOS 14+ / Ubuntu 24.04</td></tr>
+          <tr><td><strong>Runtime WebView</strong></td><td>Windows: Edge WebView2 · macOS: WebKit · Linux: <code>webkit2gtk-4.1</code></td><td>Versi terbaru</td></tr>
           <tr><td><strong>RAM &amp; Penyimpanan</strong></td><td>4 GB RAM · 150 MB ruang kosong</td><td>8 GB RAM · 500 MB+ (untuk backup <code>.vlb</code>)</td></tr>
           <tr><td><strong>Resolusi Layar</strong></td><td><code>1024 × 680</code> piksel</td><td><code>1280 × 800</code> piksel atau Full HD</td></tr>
         </tbody>
       </table>
 
-      <ol>
-        <li><strong>Via Installer (<code>.msi</code> / <code>-setup.exe</code>):</strong> Jalankan file installer hingga selesai lalu buka <strong>VeloLedger</strong> dari Start Menu / ikon desktop.</li>
-        <li><strong>Via Binary Portabel (<code>veloledger.exe</code>):</strong> Klik dua kali <code>veloledger.exe</code>. Database lokal <code>veloledger.sqlite</code> dibuat otomatis di folder <em>AppData</em>.</li>
-      </ol>
+      <table>
+        <thead>
+          <tr><th>Sistem Operasi</th><th>Format Installer</th><th>Langkah Instalasi &amp; Lokasi Database</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Windows 10 / 11 (x64)</strong></td>
+            <td><code>-setup.exe</code> (NSIS)<br/><code>.msi</code> · Portabel <code>.zip</code></td>
+            <td>
+              1. Jalankan installer (jika muncul SmartScreen, klik <em>More info → Run anyway</em>).<br/>
+              2. Buka <strong>VeloLedger</strong> dari Start Menu / Desktop.<br/>
+              <strong>Database:</strong> <code>%APPDATA%\com.rdndevapp.veloledger\veloledger.sqlite</code>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>macOS (Apple Silicon &amp; Intel)</strong></td>
+            <td><code>aarch64.dmg</code> (M1–M4)<br/><code>x64.dmg</code> (Intel)</td>
+            <td>
+              1. Buka <code>.dmg</code>, seret <strong>VeloLedger.app</strong> ke folder <strong>Applications</strong>.<br/>
+              2. Jika diblokir Gatekeeper, buka <em>System Settings → Privacy &amp; Security → Open Anyway</em> atau jalankan <code>xattr -cr /Applications/VeloLedger.app</code> di Terminal.<br/>
+              <strong>Database:</strong> <code>~/Library/Application Support/com.rdndevapp.veloledger/veloledger.sqlite</code>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Linux (x64)</strong></td>
+            <td><code>.deb</code> (Ubuntu/Debian)<br/><code>.rpm</code> (Fedora/RHEL)<br/><code>.AppImage</code> (Portabel)</td>
+            <td>
+              • Debian/Ubuntu: <code>sudo apt install ./veloledger_1.0.0_amd64.deb</code><br/>
+              • Fedora/RHEL: <code>sudo dnf install ./veloledger-1.0.0-1.x86_64.rpm</code><br/>
+              • AppImage: <code>chmod +x *.AppImage &amp;&amp; ./veloledger_1.0.0_amd64.AppImage</code><br/>
+              <strong>Database:</strong> <code>~/.local/share/com.rdndevapp.veloledger/veloledger.sqlite</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
       <h3>Login Pertama Kali</h3>
       <table>
@@ -847,7 +878,7 @@
       </div>
 
       <div class="doc-footer">
-        VeloLedger v1.0.0 · Buku Panduan Pengguna Resmi · Offline-First Rust Desktop Accounting
+        VeloLedger v1.0.0 · Buku Panduan Pengguna Resmi · © 2026 RDN-devApp. All rights reserved.
       </div>
     </section>
   </div>

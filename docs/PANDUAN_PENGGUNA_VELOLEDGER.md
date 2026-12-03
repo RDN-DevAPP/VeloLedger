@@ -33,19 +33,59 @@ Keunggulan utama VeloLedger v1.0.0:
 - **Keamanan & Kontrol Akses Lokal:** Autentikasi lokal dengan *hashing* **Argon2id**, kontrol hak akses berbasis peran (**RBAC**), jejak audit (*Audit Trail*), kunci periode (*Period Lock*), dan pencadangan online (`.vlb`).
 - **Bilingual (`ID | EN`) & Dark/Light Mode:** Dapat diganti kapan saja melalui tombol **`ID | EN`** dan ikon bulan/matahari di bilah atas (*TopBar*).
 
-### Spesifikasi Sistem & Instalasi
+### Spesifikasi Sistem & Instalasi (Windows, macOS & Linux)
 
 | Komponen | Spesifikasi Minimum | Rekomendasi |
 |---|---|---|
-| **Sistem Operasi** | Windows 10 (64-bit) / macOS 12 / Linux | Windows 11 (64-bit) |
-| **WebView Runtime** | Microsoft Edge WebView2 (terpasang bawaan di Windows 10/11) | Versi terbaru |
+| **Sistem Operasi** | Windows 10 (64-bit) / macOS 12+ / Ubuntu 22.04+, Fedora 38+ | Windows 11 / macOS 14+ / Ubuntu 24.04 |
+| **WebView Runtime** | Windows: Edge WebView2 · macOS: WebKit (bawaan) · Linux: `webkit2gtk-4.1` | Versi terbaru |
 | **RAM** | 4 GB | 8 GB atau lebih |
 | **Penyimpanan** | 150 MB ruang kosong untuk aplikasi & database SQLite | 500 MB+ (termasuk ruang backup `.vlb`) |
 | **Resolusi Layar** | `1024 × 680` piksel (minimum jendela) | `1280 × 800` piksel atau Full HD |
 
-**Cara Instalasi & Menjalankan Aplikasi:**
-1. **Menggunakan Installer (`.msi` / `-setup.exe`):** Klik dua kali file installer VeloLedger, ikuti petunjuk hingga selesai, lalu buka **VeloLedger** dari *Start Menu* atau ikon desktop berlogo **VL**.
-2. **Menggunakan Binary Portabel (`veloledger.exe`):** Salin file `veloledger.exe` ke folder pilihan Anda lalu klik dua kali untuk langsung menjalankannya. Database SQLite lokal (`veloledger.sqlite`) otomatis dibuat di direktori *AppData* pengguna.
+#### Cara Instalasi di Windows (10 / 11 — 64-bit)
+1. Unduh `VeloLedger_1.0.0_x64-setup.exe` (NSIS, direkomendasikan) atau `VeloLedger_1.0.0_x64_en-US.msi` dari halaman **GitHub Releases**.
+2. Klik dua kali file installer untuk menjalankan wizard instalasi.
+3. Jika muncul peringatan **Windows Defender SmartScreen** (*"Windows protected your PC"*), klik **More info** lalu klik **Run anyway**.
+4. Ikuti petunjuk hingga selesai, lalu buka **VeloLedger** dari *Start Menu* atau ikon Desktop.
+5. *(Alternatif Portabel)* Jika menggunakan `VeloLedger_1.0.0_Windows_x64_Portable.zip`, ekstrak seluruh isi ZIP ke folder pilihan lalu klik dua kali `VeloLedger.exe`.
+
+#### Cara Instalasi di macOS (Apple Silicon & Intel)
+1. Cek jenis prosesor Mac melalui menu ** → About This Mac**:
+   - Chip **Apple M1/M2/M3/M4** → unduh `VeloLedger_1.0.0_aarch64.dmg`.
+   - Prosesor **Intel** → unduh `VeloLedger_1.0.0_x64.dmg`.
+2. Klik dua kali file `.dmg`, lalu seret (*drag & drop*) ikon **VeloLedger.app** ke folder **Applications**.
+3. Jika saat pertama dibuka muncul peringatan Gatekeeper (*"cannot be opened because the developer cannot be verified"*):
+   - Buka **System Settings → Privacy & Security**, gulir ke bawah, lalu klik **Open Anyway**; **atau**
+   - Jalankan perintah berikut satu kali di **Terminal**:
+     ```bash
+     xattr -cr /Applications/VeloLedger.app
+     ```
+4. Jalankan **VeloLedger** dari Launchpad atau folder Applications.
+
+#### Cara Instalasi di Linux (`.deb`, `.rpm`, `.AppImage`)
+- **Ubuntu / Debian / Linux Mint (`.deb`):**
+  ```bash
+  sudo apt update
+  sudo apt install ./veloledger_1.0.0_amd64.deb
+  ```
+- **Fedora / RHEL / Rocky / AlmaLinux (`.rpm`):**
+  ```bash
+  sudo dnf install ./veloledger-1.0.0-1.x86_64.rpm
+  ```
+- **Semua Distro — Portabel (`.AppImage`):**
+  ```bash
+  chmod +x veloledger_1.0.0_amd64.AppImage
+  ./veloledger_1.0.0_amd64.AppImage
+  ```
+  *(Jika Ubuntu 22.04/24.04 meminta FUSE, jalankan `./veloledger_1.0.0_amd64.AppImage --appimage-extract-and-run` atau pasang `libfuse2` / `libfuse2t64`.)*
+
+#### Lokasi Database SQLite Lokal per OS
+| Sistem Operasi | Lokasi Database (`veloledger.sqlite`) |
+|---|---|
+| **Windows** | `%APPDATA%\com.rdndevapp.veloledger\veloledger.sqlite` |
+| **macOS** | `~/Library/Application Support/com.rdndevapp.veloledger/veloledger.sqlite` |
+| **Linux** | `~/.local/share/com.rdndevapp.veloledger/veloledger.sqlite` |
 
 ### Login Pertama Kali & Ganti Kata Sandi
 
