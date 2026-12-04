@@ -10,20 +10,47 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-10B981?style=for-the-badge" alt="Release v1.0.0" />
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe">
+    <img src="https://img.shields.io/badge/Unduh_Windows-.exe_(NSIS)-10B981?style=for-the-badge&logo=windows" alt="Download Windows" />
   </a>
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0F172A?style=for-the-badge" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Engine-Tauri%20v2%20%2B%20Rust%20%2B%20SQLite-D97706?style=for-the-badge" alt="Engine" />
-  <img src="https://img.shields.io/badge/Bahasa-Indonesia%20%7C%20English-10B981?style=for-the-badge" alt="Bilingual" />
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg">
+    <img src="https://img.shields.io/badge/Unduh_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple" alt="Download macOS Apple Silicon" />
+  </a>
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64.dmg">
+    <img src="https://img.shields.io/badge/Unduh_macOS-Intel_.dmg-334155?style=for-the-badge&logo=apple" alt="Download macOS Intel" />
+  </a>
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.deb">
+    <img src="https://img.shields.io/badge/Unduh_Linux-.deb-D97706?style=for-the-badge&logo=ubuntu" alt="Download Linux DEB" />
+  </a>
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.AppImage">
+    <img src="https://img.shields.io/badge/Unduh_Linux-.AppImage-B45309?style=for-the-badge&logo=linux" alt="Download Linux AppImage" />
+  </a>
 </p>
+
+---
+
+## Unduh Langsung Installer VeloLedger v1.0.0 (Semua OS)
+
+Klik langsung file installer sesuai sistem operasi Anda di bawah ini (seluruh file rilis juga tersedia di **[GitHub Releases v1.0.0](https://github.com/RDN-DevAPP/VeloLedger/releases/tag/v1.0.0)**):
+
+| Sistem Operasi | Arsitektur | File Installer (Klik untuk Unduh Langsung) | Panduan Instalasi |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.0.0_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe) *(NSIS — Direkomendasikan)* | [Cara Instal Windows](#windows-10--11--64-bit) |
+| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.0.0_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64_en-US.msi) *(MSI — Kantor/IT)* | [Cara Instal Windows](#windows-10--11--64-bit) |
+| **macOS** (M1/M2/M3/M4) | Apple Silicon (`aarch64`) | [**`VeloLedger_1.0.0_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
+| **macOS** (Intel) | Intel (`x64`) | [**`VeloLedger_1.0.0_x64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
+| **Linux** (Ubuntu / Debian / Mint) | x64 (`amd64`) | [**`VeloLedger_1.0.0_amd64.deb`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.deb) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+| **Linux** (Fedora / RHEL / openSUSE) | x64 (`x86_64`) | [**`VeloLedger-1.0.0-1.x86_64.rpm`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger-1.0.0-1.x86_64.rpm) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+| **Linux** (Semua Distro) | x64 (`amd64`) | [**`VeloLedger_1.0.0_amd64.AppImage`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.AppImage) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+
+> Panduan instalasi mendalam, pemecahan masalah (*troubleshooting*), migrasi database, dan cara *uninstall* tersedia di **[`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](docs/PANDUAN_INSTALASI_SEMUA_OS.md)**.
 
 ---
 
 ## Daftar Isi
 
+- [Unduh Langsung Installer VeloLedger v1.0.0 (Semua OS)](#unduh-langsung-installer-veloledger-v100-semua-os)
 - [Fitur Utama](#fitur-utama)
-- [Unduh Installer (Semua OS)](#unduh-installer-semua-os)
 - [Panduan Instalasi per Sistem Operasi](#panduan-instalasi-per-sistem-operasi)
   - [Windows (10 / 11 — 64-bit)](#windows-10--11--64-bit)
   - [macOS (Apple Silicon & Intel)](#macos-apple-silicon--intel)
@@ -44,24 +71,6 @@
 - **Laporan Keuangan Standar PSAK/MYOB & Ekspor:** Neraca Saldo, Laba Rugi, Neraca, Arus Kas, Buku Besar, Umur Piutang/Hutang, Valuasi Stok, Analisis Bisnis, dan *Company Data Auditor* — lengkap dengan ekspor **Excel (`.xlsx`)**, **CSV**, dan **Cetak/PDF**.
 - **Keamanan & Kontrol Akses (RBAC):** Autentikasi lokal Argon2id dengan peran `Admin`, `Accountant`, `Cashier`, dan `Viewer`, *Audit Trail* terenkripsi lokal, *Period Lock*, Tutup Buku Akhir Tahun (*Year-End Closing*), serta *Online Backup & Restore* (`.vlb`).
 - **Antarmuka Guided Bento-Grid Dwibahasa (`ID | EN`):** Mendukung Mode Terang & Gelap, pencarian cepat (`Ctrl+K`), dan 100% bekerja tanpa internet (*offline-first*).
-
----
-
-## Unduh Installer (Semua OS)
-
-Klik langsung tautan di bawah ini untuk mengunduh installer sesuai sistem operasi Anda (atau lihat seluruh daftar rilis di **[GitHub Releases](https://github.com/RDN-DevAPP/VeloLedger/releases)**):
-
-| Sistem Operasi | Arsitektur | Unduh Langsung (v1.0.0) | Keterangan |
-| :--- | :--- | :--- | :--- |
-| **Windows 10 / 11** | x64 (64-bit) | [**Unduh `.exe` (NSIS)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe) | Direkomendasikan untuk pengguna umum |
-| **Windows 10 / 11** | x64 (64-bit) | [**Unduh `.msi` (MSI)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64_en-US.msi) | Cocok untuk deployment IT / kantor |
-| **macOS** (M1/M2/M3/M4) | Apple Silicon (`aarch64`) | [**Unduh `.dmg` (Apple Silicon)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg) | Untuk Mac chip Apple M-Series |
-| **macOS** (Intel) | Intel (`x64`) | [**Unduh `.dmg` (Intel Mac)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64.dmg) | Untuk Mac prosesor Intel |
-| **Linux** (Ubuntu / Debian / Mint) | x64 (`amd64`) | [**Unduh `.deb` (APT)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.deb) | Instalasi paket Debian/Ubuntu native |
-| **Linux** (Fedora / RHEL / openSUSE) | x64 (`x86_64`) | [**Unduh `.rpm` (DNF/RPM)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger-1.0.0-1.x86_64.rpm) | Instalasi paket Fedora/RHEL native |
-| **Linux** (Semua Distro) | x64 (`amd64`) | [**Unduh `.AppImage` (Portabel)**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_amd64.AppImage) | Portabel tanpa instalasi sistem |
-
-> Panduan instalasi mendalam, pemecahan masalah (*troubleshooting*), migrasi database, dan cara *uninstall* tersedia di **[`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](docs/PANDUAN_INSTALASI_SEMUA_OS.md)**.
 
 ---
 

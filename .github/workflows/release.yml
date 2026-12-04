@@ -15,22 +15,87 @@ permissions:
   contents: write
 
 jobs:
-  publish-tauri:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag and version
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tagName }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update published GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        shell: bash
+        run: |
+          cat <<EOF > release_notes.md
+          ## VeloLedger v${VERSION} — Desktop Installers
+          Copyright © 2026 **RDN-devApp**. All rights reserved.
+
+          ### Unduh Langsung per Sistem Operasi
+          - **Windows (x64 — NSIS, direkomendasikan):** [VeloLedger_${VERSION}_x64-setup.exe](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_x64-setup.exe)
+          - **Windows (x64 — MSI):** [VeloLedger_${VERSION}_x64_en-US.msi](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_x64_en-US.msi)
+          - **macOS (Apple Silicon M1/M2/M3/M4):** [VeloLedger_${VERSION}_aarch64.dmg](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_aarch64.dmg)
+          - **macOS (Intel):** [VeloLedger_${VERSION}_x64.dmg](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_x64.dmg)
+          - **Linux Ubuntu / Debian / Mint (\`.deb\`):** [VeloLedger_${VERSION}_amd64.deb](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_amd64.deb)
+          - **Linux Fedora / RHEL / openSUSE (\`.rpm\`):** [VeloLedger-${VERSION}-1.x86_64.rpm](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger-${VERSION}-1.x86_64.rpm)
+          - **Linux Semua Distro (\`.AppImage\`):** [VeloLedger_${VERSION}_amd64.AppImage](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_amd64.AppImage)
+
+          ### Cara Instalasi Singkat
+          - **Windows:** Jalankan \`.exe\` / \`.msi\`. Jika muncul SmartScreen, klik **More info → Run anyway**.
+          - **macOS:** Buka \`.dmg\`, seret **VeloLedger.app** ke **Applications**. Jika muncul Gatekeeper, buka **System Settings → Privacy & Security → Open Anyway** atau jalankan \`xattr -cr /Applications/VeloLedger.app\`.
+          - **Linux:** \`sudo apt install ./VeloLedger_${VERSION}_amd64.deb\` (Ubuntu/Debian), \`sudo dnf install ./VeloLedger-${VERSION}-1.x86_64.rpm\` (Fedora/RHEL), atau \`chmod +x VeloLedger_${VERSION}_amd64.AppImage && ./VeloLedger_${VERSION}_amd64.AppImage\`.
+
+          Panduan lengkap: [PANDUAN_INSTALASI_SEMUA_OS.md](https://github.com/RDN-DevAPP/VeloLedger/blob/main/docs/PANDUAN_INSTALASI_SEMUA_OS.md)
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md --draft=false
+          else
+            gh release create "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md
+          fi
+
+  build-installers:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: windows-latest
-            args: ""
+            os_key: windows
+            rust_target: ""
+            tauri_args: ""
             artifact_name: VeloLedger-Windows-x64
           - platform: macos-latest
-            args: "--target aarch64-apple-darwin"
+            os_key: macos-arm64
+            rust_target: aarch64-apple-darwin
+            tauri_args: "--target aarch64-apple-darwin"
             artifact_name: VeloLedger-macOS-AppleSilicon
           - platform: macos-latest
-            args: "--target x86_64-apple-darwin"
+            os_key: macos-x64
+            rust_target: x86_64-apple-darwin
+            tauri_args: "--target x86_64-apple-darwin"
             artifact_name: VeloLedger-macOS-Intel
           - platform: ubuntu-22.04
-            args: ""
+            os_key: linux
+            rust_target: ""
+            tauri_args: ""
             artifact_name: VeloLedger-Linux-x64
 
     runs-on: ${{ matrix.platform }}
@@ -48,7 +113,7 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.rust_target }}
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
@@ -56,66 +121,91 @@ jobs:
           workspaces: "./src-tauri -> target"
 
       - name: Install Linux Tauri v2 dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: matrix.os_key == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            libssl-dev \
-            libgtk-3-dev \
             build-essential \
             curl \
             wget \
-            file
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libgtk-3-dev \
+            patchelf \
+            rpm
 
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build and publish Tauri installers
-        uses: tauri-apps/tauri-action@v0
+      - name: Build Tauri application and installers
+        run: npx tauri build ${{ matrix.tauri_args }}
+
+      - name: Upload Windows installers to Release
+        if: matrix.os_key == 'windows'
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.tagName || 'v__VERSION__' }}
-          releaseName: "VeloLedger v__VERSION__"
-          releaseBody: |
-            ## VeloLedger v__VERSION__ — Desktop Installers
-            Copyright © 2026 **RDN-devApp**. All rights reserved.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          New-Item -ItemType Directory -Force -Path upload_assets | Out-Null
+          $nsis = Get-ChildItem "src-tauri\target\release\bundle\nsis\*-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem "src-tauri\target\release\bundle\msi\*.msi" | Select-Object -First 1
+          if ($nsis) { Copy-Item $nsis.FullName "upload_assets\VeloLedger_${env:VERSION}_x64-setup.exe" -Force }
+          if ($msi)  { Copy-Item $msi.FullName  "upload_assets\VeloLedger_${env:VERSION}_x64_en-US.msi" -Force }
+          $files = Get-ChildItem "upload_assets" | ForEach-Object { $_.FullName }
+          gh release upload $env:TAG @files --clobber
 
-            ### Cara Instalasi per Sistem Operasi
+      - name: Upload macOS Apple Silicon DMG to Release
+        if: matrix.os_key == 'macos-arm64'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          mkdir -p upload_assets
+          DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg"
+          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg" --clobber
 
-            #### Windows (10 / 11 — 64-bit)
-            - Unduh `VeloLedger___VERSION___x64-setup.exe` (NSIS, direkomendasikan) atau `VeloLedger___VERSION___x64_en-US.msi`.
-            - Klik dua kali installer. Jika muncul Windows SmartScreen, klik **More info → Run anyway**, lalu ikuti wizard hingga selesai.
+      - name: Upload macOS Intel DMG to Release
+        if: matrix.os_key == 'macos-x64'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          mkdir -p upload_assets
+          DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_x64.dmg"
+          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_x64.dmg" --clobber
 
-            #### macOS (Apple Silicon & Intel)
-            - Chip **Apple M1/M2/M3/M4**: unduh `VeloLedger___VERSION___aarch64.dmg`
-            - Prosesor **Intel**: unduh `VeloLedger___VERSION___x64.dmg`
-            - Buka `.dmg` dan seret **VeloLedger.app** ke folder **Applications**.
-            - Jika muncul peringatan Gatekeeper saat pertama dibuka, buka **System Settings → Privacy & Security → Open Anyway**, atau jalankan `xattr -cr /Applications/VeloLedger.app` di Terminal.
+      - name: Upload Linux installers to Release
+        if: matrix.os_key == 'linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          mkdir -p upload_assets
+          DEB=$(find src-tauri/target/release/bundle/deb -name "*.deb" | head -n 1 || true)
+          RPM=$(find src-tauri/target/release/bundle/rpm -name "*.rpm" | head -n 1 || true)
+          APPIMAGE=$(find src-tauri/target/release/bundle/appimage -name "*.AppImage" | head -n 1 || true)
+          [ -n "$DEB" ] && cp "$DEB" "upload_assets/VeloLedger_${VERSION}_amd64.deb"
+          [ -n "$RPM" ] && cp "$RPM" "upload_assets/VeloLedger-${VERSION}-1.x86_64.rpm"
+          [ -n "$APPIMAGE" ] && cp "$APPIMAGE" "upload_assets/VeloLedger_${VERSION}_amd64.AppImage"
+          gh release upload "${TAG}" upload_assets/* --clobber
 
-            #### Linux (x64)
-            - **Ubuntu / Debian / Mint (`.deb`):** `sudo apt install ./VeloLedger___VERSION___amd64.deb`
-            - **Fedora / RHEL (`.rpm`):** `sudo dnf install ./VeloLedger-__VERSION__-1.x86_64.rpm`
-            - **Semua Distro (`.AppImage`):** `chmod +x VeloLedger___VERSION___amd64.AppImage && ./VeloLedger___VERSION___amd64.AppImage`
-
-            📖 Panduan lengkap semua OS: [`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](https://github.com/RDN-DevAPP/VeloLedger/blob/main/docs/PANDUAN_INSTALASI_SEMUA_OS.md)
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-
-      - name: Upload installer artifacts
+      - name: Upload backup artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}
-          path: |
-            src-tauri/target/**/release/bundle/msi/*.msi
-            src-tauri/target/**/release/bundle/nsis/*-setup.exe
-            src-tauri/target/**/release/bundle/dmg/*.dmg
-            src-tauri/target/**/release/bundle/deb/*.deb
-            src-tauri/target/**/release/bundle/rpm/*.rpm
-            src-tauri/target/**/release/bundle/appimage/*.AppImage
+          path: upload_assets/*
           if-no-files-found: ignore
