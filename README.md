@@ -196,10 +196,10 @@ VeloLedger menyimpan seluruh data pembukuan 100% lokal di komputer Anda dalam sa
 | Sistem Operasi | Lokasi Database (`veloledger.sqlite`) |
 | :--- | :--- |
 | **Windows** | `%APPDATA%\com.veloledger.app\veloledger.sqlite` |
-| **macOS** | `~/Library/Application Support/com.veloledger.app/veloledger.sqlite` |
+| **macOS** | `~/Library/Application Support/com.rdndevapp.veloledger/veloledger.sqlite` |
 | **Linux** | `~/.local/share/com.veloledger.app/veloledger.sqlite` |
 | **Android** | `/data/user/0/com.veloledger.app/files/veloledger.sqlite` *(sandbox aplikasi)* |
-| **iOS** | `<App Sandbox>/Library/Application Support/com.veloledger.app/veloledger.sqlite` |
+| **iOS** | `<App Sandbox>/Library/Application Support/com.rdndevapp.veloledger/veloledger.sqlite` |
 
 > **Rekomendasi Backup:** Lakukan pencadangan berkala langsung dari dalam aplikasi melalui menu **Pengaturan → Backup & Restore** untuk menghasilkan arsip terverifikasi `.vlb` (bisa dipindahkan antar-komputer Windows, macOS, maupun Linux!).
 
@@ -248,7 +248,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Untuk membangun installer ketiga OS sekaligus secara otomatis melalui GitHub Actions, dorong tag versi baru (contoh `v1.0.0`) atau jalankan workflow **Release VeloLedger (Windows, macOS, Linux)** pada tab **Actions**.
+Untuk membangun installer seluruh OS (Desktop & Mobile) sekaligus secara otomatis melalui GitHub Actions, dorong tag versi baru (contoh `v1.1.0`) atau jalankan workflow **Release VeloLedger (Windows, macOS, Linux, Android, iOS)** pada tab **Actions**.
 
 ---
 
