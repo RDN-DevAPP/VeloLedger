@@ -10,6 +10,30 @@ on:
         description: "Release tag (e.g. v1.1.0)"
         required: true
         default: "v1.1.0"
+      runWindows:
+        description: "Build Windows installers"
+        type: boolean
+        default: true
+      runLinux:
+        description: "Build Linux installers"
+        type: boolean
+        default: true
+      runMacIntel:
+        description: "Build macOS Intel DMG"
+        type: boolean
+        default: true
+      runMacArm64:
+        description: "Build macOS Apple Silicon DMG"
+        type: boolean
+        default: true
+      runAndroid:
+        description: "Build Android APK"
+        type: boolean
+        default: true
+      runIos:
+        description: "Build iOS unsigned IPA"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -79,35 +103,12 @@ jobs:
             gh release create "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md --latest
           fi
 
-  build-installers:
+  build-windows:
+    name: Windows Installers (x64)
     needs: create-release
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            os_key: windows
-            rust_target: ""
-            tauri_args: ""
-            artifact_name: VeloLedger-Windows-x64
-          - platform: macos-latest
-            os_key: macos-arm64
-            rust_target: aarch64-apple-darwin
-            tauri_args: "--target aarch64-apple-darwin"
-            artifact_name: VeloLedger-macOS-AppleSilicon
-          - platform: macos-latest
-            os_key: macos-x64
-            rust_target: x86_64-apple-darwin
-            tauri_args: "--target x86_64-apple-darwin"
-            artifact_name: VeloLedger-macOS-Intel
-          - platform: ubuntu-22.04
-            os_key: linux
-            rust_target: ""
-            tauri_args: ""
-            artifact_name: VeloLedger-Linux-x64
-
-    runs-on: ${{ matrix.platform }}
-
+    if: github.event_name != 'workflow_dispatch' || inputs.runWindows == true
+    runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -120,8 +121,58 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
         with:
-          targets: ${{ matrix.rust_target }}
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri application and installers
+        run: npx tauri build
+
+      - name: Upload Windows installers to Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          New-Item -ItemType Directory -Force -Path upload_assets | Out-Null
+          $nsis = Get-ChildItem "src-tauri\target\release\bundle\nsis\*-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem "src-tauri\target\release\bundle\msi\*.msi" | Select-Object -First 1
+          if ($nsis) { Copy-Item $nsis.FullName "upload_assets\VeloLedger_${env:VERSION}_x64-setup.exe" -Force }
+          if ($msi)  { Copy-Item $msi.FullName  "upload_assets\VeloLedger_${env:VERSION}_x64_en-US.msi" -Force }
+          $files = Get-ChildItem "upload_assets" | ForEach-Object { $_.FullName }
+          gh release upload $env:TAG @files --clobber
+
+      - name: Upload backup artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloLedger-Windows-x64
+          path: upload_assets/*
+          if-no-files-found: ignore
+
+  build-linux:
+    name: Linux Installers (x64)
+    needs: create-release
+    if: github.event_name != 'workflow_dispatch' || inputs.runLinux == true
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
@@ -129,7 +180,6 @@ jobs:
           workspaces: "./src-tauri -> target"
 
       - name: Install Linux Tauri v2 dependencies
-        if: matrix.os_key == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -150,52 +200,9 @@ jobs:
         run: npm ci
 
       - name: Build Tauri application and installers
-        run: npx tauri build ${{ matrix.tauri_args }}
-
-      - name: Upload Windows installers to Release
-        if: matrix.os_key == 'windows'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.create-release.outputs.tag }}
-          VERSION: ${{ needs.create-release.outputs.version }}
-        run: |
-          New-Item -ItemType Directory -Force -Path upload_assets | Out-Null
-          $nsis = Get-ChildItem "src-tauri\target\release\bundle\nsis\*-setup.exe" | Select-Object -First 1
-          $msi = Get-ChildItem "src-tauri\target\release\bundle\msi\*.msi" | Select-Object -First 1
-          if ($nsis) { Copy-Item $nsis.FullName "upload_assets\VeloLedger_${env:VERSION}_x64-setup.exe" -Force }
-          if ($msi)  { Copy-Item $msi.FullName  "upload_assets\VeloLedger_${env:VERSION}_x64_en-US.msi" -Force }
-          $files = Get-ChildItem "upload_assets" | ForEach-Object { $_.FullName }
-          gh release upload $env:TAG @files --clobber
-
-      - name: Upload macOS Apple Silicon DMG to Release
-        if: matrix.os_key == 'macos-arm64'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.create-release.outputs.tag }}
-          VERSION: ${{ needs.create-release.outputs.version }}
-        run: |
-          mkdir -p upload_assets
-          DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
-          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg"
-          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg" --clobber
-
-      - name: Upload macOS Intel DMG to Release
-        if: matrix.os_key == 'macos-x64'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.create-release.outputs.tag }}
-          VERSION: ${{ needs.create-release.outputs.version }}
-        run: |
-          mkdir -p upload_assets
-          DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
-          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_x64.dmg"
-          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_x64.dmg" --clobber
+        run: npx tauri build
 
       - name: Upload Linux installers to Release
-        if: matrix.os_key == 'linux'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -214,14 +221,67 @@ jobs:
       - name: Upload backup artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact_name }}
+          name: VeloLedger-Linux-x64
+          path: upload_assets/*
+          if-no-files-found: ignore
+
+  build-macos-x64:
+    name: macOS Intel DMG (x64)
+    needs: create-release
+    if: github.event_name != 'workflow_dispatch' || inputs.runMacIntel == true
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri macOS Intel DMG
+        run: npx tauri build --target x86_64-apple-darwin
+
+      - name: Upload macOS Intel DMG to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          mkdir -p upload_assets
+          DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_x64.dmg"
+          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_x64.dmg" --clobber
+
+      - name: Upload backup artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloLedger-macOS-Intel
           path: upload_assets/*
           if-no-files-found: ignore
 
   build-android-release:
     name: Android APK (arm64-v8a)
     needs: create-release
+    if: github.event_name != 'workflow_dispatch' || inputs.runAndroid == true
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -350,7 +410,9 @@ jobs:
   build-ios-release:
     name: iOS IPA Unsigned (arm64)
     needs: create-release
-    runs-on: macos-latest
+    if: github.event_name != 'workflow_dispatch' || inputs.runIos == true
+    runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -376,6 +438,13 @@ jobs:
           npm ci
           npm run build
 
+      - name: Ensure xcodegen is available
+        shell: bash
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
       - name: Initialize Tauri iOS project & icons
         shell: bash
         run: |
@@ -384,46 +453,28 @@ jobs:
           fi
           npx tauri icon src-tauri/icons/icon.png --ios-color "#FFFFFF"
 
-      - name: Pre-compile Rust library for iOS arm64
-        working-directory: src-tauri
-        run: cargo build --target aarch64-apple-ios --release --lib
+      - name: Build unsigned iOS archive (arm64)
+        run: npx tauri ios build --target aarch64 --no-sign --archive-only --ci
 
-      - name: Build unsigned iOS .app & package .ipa
+      - name: Package unsigned .ipa & upload to Release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.create-release.outputs.tag }}
           VERSION: ${{ needs.create-release.outputs.version }}
         run: |
-          PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" -type d | head -n 1)
-          if [ -z "${PROJ}" ]; then
-            echo "ERROR: Xcode project not found under src-tauri/gen/apple"
-            find src-tauri/gen/apple -maxdepth 3 || true
-            exit 1
+          ARCHIVE_PATH=$(find src-tauri/gen/apple -name "*.xcarchive" -type d | head -n 1 || true)
+          APP_PATH=""
+          if [ -n "${ARCHIVE_PATH}" ]; then
+            echo "Found xcarchive: ${ARCHIVE_PATH}"
+            APP_PATH=$(find "${ARCHIVE_PATH}/Products/Applications" -maxdepth 1 -name "*.app" -type d | head -n 1 || true)
           fi
-          echo "Using Xcode project: ${PROJ}"
-          xcodebuild -list -json -project "${PROJ}" > "${RUNNER_TEMP}/proj.json"
-          SCHEME=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["project"]["schemes"]; print(next((x for x in s if "ios" in x.lower()), s[0]))' "${RUNNER_TEMP}/proj.json")
-          echo "Using scheme: ${SCHEME}"
-
-          xcodebuild \
-            -project "${PROJ}" \
-            -scheme "${SCHEME}" \
-            -configuration release \
-            -sdk iphoneos \
-            -derivedDataPath "${RUNNER_TEMP}/ios-derived" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            PROVISIONING_PROFILE_SPECIFIER="" \
-            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
-            build
-
-          APP_PATH=$(find "${RUNNER_TEMP}/ios-derived/Build/Products" -maxdepth 3 -name "*.app" -type d | head -n 1)
           if [ -z "${APP_PATH}" ]; then
-            echo "ERROR: Built .app bundle not found"
-            find "${RUNNER_TEMP}/ios-derived/Build/Products" -maxdepth 4 || true
+            APP_PATH=$(find src-tauri/gen/apple/build -name "*.app" -type d | head -n 1 || true)
+          fi
+          if [ -z "${APP_PATH}" ]; then
+            echo "ERROR: Built .app bundle not found under src-tauri/gen/apple"
+            find src-tauri/gen/apple -maxdepth 5 || true
             exit 1
           fi
           echo "Found built .app: ${APP_PATH}"
@@ -433,6 +484,7 @@ jobs:
           OUT_IPA="${GITHUB_WORKSPACE}/upload_ios/VeloLedger_${VERSION}_ios-arm64-unsigned.ipa"
           (cd "${RUNNER_TEMP}/ipa" && zip -qry "${OUT_IPA}" Payload)
           ls -lh "${OUT_IPA}"
+          unzip -l "${OUT_IPA}" | head -n 20
 
           gh release upload "${TAG}" "${OUT_IPA}" --clobber
 
@@ -441,3 +493,55 @@ jobs:
         with:
           name: VeloLedger-iOS-IPA
           path: upload_ios/*.ipa
+
+  # Run after build-ios-release so at most one macOS arm64 runner is queued at a time.
+  build-macos-arm64:
+    name: macOS Apple Silicon DMG (arm64)
+    needs: [create-release, build-ios-release]
+    if: always() && needs.create-release.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.runMacArm64 == true)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri macOS Apple Silicon DMG
+        run: npx tauri build --target aarch64-apple-darwin
+
+      - name: Upload macOS Apple Silicon DMG to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          mkdir -p upload_assets
+          DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          cp "$DMG" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg"
+          gh release upload "${TAG}" "upload_assets/VeloLedger_${VERSION}_aarch64.dmg" --clobber
+
+      - name: Upload backup artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloLedger-macOS-AppleSilicon
+          path: upload_assets/*
+          if-no-files-found: ignore
