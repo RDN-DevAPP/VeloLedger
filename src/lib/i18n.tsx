@@ -16,7 +16,7 @@ export const DICTIONARY = {
   "nav.cardFile": { id: "Kartu Kontak", en: "Card File" },
   "nav.reports": { id: "Laporan", en: "Reports" },
   "nav.settings": { id: "Pengaturan", en: "Settings" },
-  "brand.subtitle": { id: "v1.0.0 · Edisi Produksi", en: "v1.0.0 · Production Suite" },
+  "brand.subtitle": { id: "v1.1.0 · Edisi Produksi", en: "v1.1.0 · Production Suite" },
   "brand.engine": { id: "Mesin SQLite Lokal", en: "SQLite Local Engine" },
   "brand.offlineReady": { id: "Siap Offline", en: "Offline Ready" },
 

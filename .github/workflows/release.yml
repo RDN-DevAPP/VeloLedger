@@ -1,4 +1,4 @@
-name: Release VeloLedger (Windows, macOS, Linux)
+name: Release VeloLedger (Windows, macOS, Linux, Android, iOS)
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tagName:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. v1.1.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -45,11 +45,16 @@ jobs:
         shell: bash
         run: |
           cat <<EOF > release_notes.md
-          ## VeloLedger v${VERSION} — Desktop Installers
+          ## VeloLedger v${VERSION} — Desktop & Mobile Installers
           Copyright © 2026 **RDN-devApp**. All rights reserved.
 
-          ### Unduh Langsung per Sistem Operasi
-          - **Android (HP/Tablet — `arm64-v8a` `.apk`):** [VeloLedger_${VERSION}_android-arm64.apk](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_android-arm64.apk)
+          ### Unduh Langsung per Sistem Operasi (Tanpa Login)
+
+          **Mobile**
+          - **Android (HP / Tablet — \`arm64-v8a\`, `.apk` siap install):** [VeloLedger_${VERSION}_android-arm64.apk](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_android-arm64.apk)
+          - **iOS (iPhone / iPad — \`arm64\`, `.ipa` unsigned untuk sideload):** [VeloLedger_${VERSION}_ios-arm64-unsigned.ipa](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_ios-arm64-unsigned.ipa)
+
+          **Desktop**
           - **Windows (x64 — NSIS, direkomendasikan):** [VeloLedger_${VERSION}_x64-setup.exe](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_x64-setup.exe)
           - **Windows (x64 — MSI):** [VeloLedger_${VERSION}_x64_en-US.msi](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_x64_en-US.msi)
           - **macOS (Apple Silicon M1/M2/M3/M4):** [VeloLedger_${VERSION}_aarch64.dmg](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_aarch64.dmg)
@@ -59,17 +64,19 @@ jobs:
           - **Linux Semua Distro (\`.AppImage\`):** [VeloLedger_${VERSION}_amd64.AppImage](https://github.com/RDN-DevAPP/VeloLedger/releases/download/${TAG}/VeloLedger_${VERSION}_amd64.AppImage)
 
           ### Cara Instalasi Singkat
+          - **Android:** Unduh \`.apk\`, buka di HP, aktifkan **Izinkan dari sumber ini**, lalu ketuk **Instal** (jika muncul Play Protect: **Detail lainnya → Tetap instal**).
+          - **iOS:** Unduh \`.ipa\` unsigned lalu pasang menggunakan **Sideloadly**, **AltStore**, **TrollStore**, atau *re-sign* melalui Xcode dengan Apple ID Anda.
           - **Windows:** Jalankan \`.exe\` / \`.msi\`. Jika muncul SmartScreen, klik **More info → Run anyway**.
-          - **macOS:** Buka \`.dmg\`, seret **VeloLedger.app** ke **Applications**. Jika muncul Gatekeeper, buka **System Settings → Privacy & Security → Open Anyway** atau jalankan \`xattr -cr /Applications/VeloLedger.app\`.
-          - **Linux:** \`sudo apt install ./VeloLedger_${VERSION}_amd64.deb\` (Ubuntu/Debian), \`sudo dnf install ./VeloLedger-${VERSION}-1.x86_64.rpm\` (Fedora/RHEL), atau \`chmod +x VeloLedger_${VERSION}_amd64.AppImage && ./VeloLedger_${VERSION}_amd64.AppImage\`.
+          - **macOS:** Buka \`.dmg\`, seret **VeloLedger.app** ke **Applications**. Jika muncul Gatekeeper, jalankan \`xattr -cr /Applications/VeloLedger.app\`.
+          - **Linux:** \`sudo apt install ./VeloLedger_${VERSION}_amd64.deb\`, \`sudo dnf install ./VeloLedger-${VERSION}-1.x86_64.rpm\`, atau \`chmod +x VeloLedger_${VERSION}_amd64.AppImage && ./VeloLedger_${VERSION}_amd64.AppImage\`.
 
-          Panduan lengkap: [PANDUAN_INSTALASI_SEMUA_OS.md](https://github.com/RDN-DevAPP/VeloLedger/blob/main/docs/PANDUAN_INSTALASI_SEMUA_OS.md)
+          Panduan lengkap: [README.md](https://github.com/RDN-DevAPP/VeloLedger#panduan-instalasi-per-sistem-operasi) · [MOBILE_BUILD.md](https://github.com/RDN-DevAPP/VeloLedger/blob/main/docs/MOBILE_BUILD.md)
           EOF
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release edit "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md --draft=false
           else
-            gh release create "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md
+            gh release create "${TAG}" --title "VeloLedger ${TAG}" --notes-file release_notes.md --latest
           fi
 
   build-installers:
@@ -210,3 +217,227 @@ jobs:
           name: ${{ matrix.artifact_name }}
           path: upload_assets/*
           if-no-files-found: ignore
+
+  build-android-release:
+    name: Android APK (arm64-v8a)
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configure Android SDK & NDK environment
+        shell: bash
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            if [ -d "${ANDROID_SDK_ROOT:-}" ]; then
+              ANDROID_HOME="${ANDROID_SDK_ROOT}"
+            elif [ -d "/usr/local/lib/android/sdk" ]; then
+              ANDROID_HOME="/usr/local/lib/android/sdk"
+            fi
+          fi
+          echo "ANDROID_HOME=${ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_HOME}" >> "$GITHUB_ENV"
+
+          NDK_DIR=$(find "${ANDROID_HOME}/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "${NDK_DIR}" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;26.3.11579264"
+            NDK_DIR="${ANDROID_HOME}/ndk/26.3.11579264"
+          fi
+          echo "NDK_HOME=${NDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=${NDK_DIR}" >> "$GITHUB_ENV"
+
+          BUILD_TOOLS_DIR=$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
+          echo "BUILD_TOOLS_DIR=${BUILD_TOOLS_DIR}" >> "$GITHUB_ENV"
+
+      - name: Install Rust stable with Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Initialize Tauri Android project & icons
+        shell: bash
+        run: |
+          if [ ! -d "src-tauri/gen/android" ]; then
+            npx tauri android init --ci --skip-targets-install
+          fi
+          npx tauri icon src-tauri/icons/icon.png --ios-color "#FFFFFF"
+
+      - name: Build Android Release APK (arm64-v8a)
+        run: npx tauri android build --apk --target aarch64 --ci
+
+      - name: Sign, align & upload Android APK to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p upload_android
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name "*.apk" | head -n 1)
+          if [ -z "${RAW_APK}" ]; then
+            echo "ERROR: No APK found"
+            exit 1
+          fi
+          OUT_APK="upload_android/VeloLedger_${VERSION}_android-arm64.apk"
+
+          if [[ "${RAW_APK}" == *"-unsigned.apk" ]]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/veloledger-signing.jks"
+            if [ -n "${KEYSTORE_B64}" ]; then
+              echo "${KEYSTORE_B64}" | base64 --decode > "${KEYSTORE_FILE}"
+              KS_PASS="${KEYSTORE_PASS}"
+              KS_ALIAS="${KEY_ALIAS}"
+              KS_KEY_PASS="${KEY_PASS}"
+            else
+              KS_PASS="veloledger-ci-sign"
+              KS_ALIAS="veloledger"
+              KS_KEY_PASS="veloledger-ci-sign"
+              keytool -genkeypair -v \
+                -keystore "${KEYSTORE_FILE}" \
+                -alias "${KS_ALIAS}" \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass "${KS_PASS}" -keypass "${KS_KEY_PASS}" \
+                -dname "CN=VeloLedger, OU=Mobile, O=RDN-devApp, L=Jakarta, S=JK, C=ID"
+            fi
+
+            ALIGNED_APK="${RUNNER_TEMP}/veloledger-aligned.apk"
+            "${BUILD_TOOLS_DIR}/zipalign" -f -p 4 "${RAW_APK}" "${ALIGNED_APK}"
+            "${BUILD_TOOLS_DIR}/apksigner" sign \
+              --ks "${KEYSTORE_FILE}" \
+              --ks-pass "pass:${KS_PASS}" \
+              --ks-key-alias "${KS_ALIAS}" \
+              --key-pass "pass:${KS_KEY_PASS}" \
+              --out "${OUT_APK}" \
+              "${ALIGNED_APK}"
+            rm -f "${KEYSTORE_FILE}" "${ALIGNED_APK}"
+          else
+            cp "${RAW_APK}" "${OUT_APK}"
+          fi
+
+          "${BUILD_TOOLS_DIR}/apksigner" verify --print-certs "${OUT_APK}"
+          gh release upload "${TAG}" "${OUT_APK}" --clobber
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloLedger-Android-APK
+          path: upload_android/*.apk
+
+  build-ios-release:
+    name: iOS IPA Unsigned (arm64)
+    needs: create-release
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable with iOS targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies & build dist
+        run: |
+          npm ci
+          npm run build
+
+      - name: Initialize Tauri iOS project & icons
+        shell: bash
+        run: |
+          if [ ! -d "src-tauri/gen/apple" ]; then
+            npx tauri ios init --ci --skip-targets-install
+          fi
+          npx tauri icon src-tauri/icons/icon.png --ios-color "#FFFFFF"
+
+      - name: Pre-compile Rust library for iOS arm64
+        working-directory: src-tauri
+        run: cargo build --target aarch64-apple-ios --release --lib
+
+      - name: Build unsigned iOS .app & package .ipa
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" -type d | head -n 1)
+          if [ -z "${PROJ}" ]; then
+            echo "ERROR: Xcode project not found under src-tauri/gen/apple"
+            find src-tauri/gen/apple -maxdepth 3 || true
+            exit 1
+          fi
+          echo "Using Xcode project: ${PROJ}"
+          xcodebuild -list -json -project "${PROJ}" > "${RUNNER_TEMP}/proj.json"
+          SCHEME=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["project"]["schemes"]; print(next((x for x in s if "ios" in x.lower()), s[0]))' "${RUNNER_TEMP}/proj.json")
+          echo "Using scheme: ${SCHEME}"
+
+          xcodebuild \
+            -project "${PROJ}" \
+            -scheme "${SCHEME}" \
+            -configuration release \
+            -sdk iphoneos \
+            -derivedDataPath "${RUNNER_TEMP}/ios-derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
+            build
+
+          APP_PATH=$(find "${RUNNER_TEMP}/ios-derived/Build/Products" -maxdepth 3 -name "*.app" -type d | head -n 1)
+          if [ -z "${APP_PATH}" ]; then
+            echo "ERROR: Built .app bundle not found"
+            find "${RUNNER_TEMP}/ios-derived/Build/Products" -maxdepth 4 || true
+            exit 1
+          fi
+          echo "Found built .app: ${APP_PATH}"
+
+          mkdir -p upload_ios "${RUNNER_TEMP}/ipa/Payload"
+          cp -R "${APP_PATH}" "${RUNNER_TEMP}/ipa/Payload/"
+          OUT_IPA="${GITHUB_WORKSPACE}/upload_ios/VeloLedger_${VERSION}_ios-arm64-unsigned.ipa"
+          (cd "${RUNNER_TEMP}/ipa" && zip -qry "${OUT_IPA}" Payload)
+          ls -lh "${OUT_IPA}"
+
+          gh release upload "${TAG}" "${OUT_IPA}" --clobber
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloLedger-iOS-IPA
+          path: upload_ios/*.ipa

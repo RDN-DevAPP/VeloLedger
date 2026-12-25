@@ -176,7 +176,7 @@ export function SettingsModule({
             alt="VeloLedger"
             className="w-5 h-5 object-contain rounded"
           />
-          <span className="font-bold text-[#0F172A]">VeloLedger v1.0.0</span>
+          <span className="font-bold text-[#0F172A]">VeloLedger v1.1.0</span>
           <span className="text-slate-300">·</span>
           <span>Offline-First Desktop Accounting</span>
         </div>
