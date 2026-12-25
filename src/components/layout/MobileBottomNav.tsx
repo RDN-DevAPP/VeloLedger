@@ -414,7 +414,7 @@ export function MobileBottomNav({
                   {t("topbar.signOut")}
                 </button>
                 <p className="text-center text-[10px] text-slate-500">
-                  VeloLedger v1.1.0 · © 2026 RDN-devApp
+                  VeloLedger v1.1.1 · © 2026 RDN-devApp
                 </p>
               </div>
             </div>

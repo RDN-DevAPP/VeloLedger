@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ScrollText, Search, RefreshCw } from "lucide-react";
 import { api, extractErrorMessage } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 import type { AuditLogEntry } from "../../types/accounting";
 
 interface AuditTrailPanelProps {
@@ -8,6 +9,7 @@ interface AuditTrailPanelProps {
 }
 
 export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
+  const { tr } = useI18n();
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -23,11 +25,11 @@ export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
       });
       setLogs(data);
     } catch (err) {
-      onNotify("error", "Could not load audit trail", extractErrorMessage(err));
+      onNotify("error", tr("Gagal memuat jejak audit", "Could not load audit trail"), extractErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [search, actionFilter, onNotify]);
+  }, [search, actionFilter, onNotify, tr]);
 
   useEffect(() => {
     loadLogs();
@@ -35,26 +37,31 @@ export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-      <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ScrollText className="w-4 h-4 text-[#10B981]" />
-          <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Security &amp; Accounting Audit Trail</h3>
+      <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-2 min-w-0">
+          <ScrollText className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#0F172A]">
+              {tr("Jejak Audit Keamanan & Akuntansi", "Security & Accounting Audit Trail")}
+            </h3>
             <p className="text-xs text-slate-500">
-              Immutable log of logins, postings, voids, backups, restores, and fiscal closings.
+              {tr(
+                "Catatan permanen login, posting, pembatalan, cadangan, pemulihan, dan tutup buku.",
+                "Immutable log of logins, postings, voids, backups, restores, and fiscal closings."
+              )}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none min-w-0">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search user, ref, details..."
+              placeholder={tr("Cari pengguna, ref, rincian...", "Search user, ref, details...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 w-48"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 w-full sm:w-48"
             />
           </div>
           <select
@@ -62,7 +69,7 @@ export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
             onChange={(e) => setActionFilter(e.target.value)}
             className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200"
           >
-            <option value="">All Actions</option>
+            <option value="">{tr("Semua Aksi", "All Actions")}</option>
             <option value="USER_LOGIN">USER_LOGIN</option>
             <option value="CREATE_JOURNAL">CREATE_JOURNAL</option>
             <option value="VOID_JOURNAL">VOID_JOURNAL</option>
@@ -76,8 +83,8 @@ export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
           </select>
           <button
             onClick={loadLogs}
-            className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-            title="Refresh"
+            className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0"
+            title={tr("Muat Ulang", "Refresh")}
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -85,27 +92,27 @@ export function AuditTrailPanel({ onNotify }: AuditTrailPanelProps) {
       </div>
 
       <div className="overflow-x-auto max-h-[540px]">
-        <table className="w-full text-xs">
+        <table className="w-full min-w-[540px] text-xs">
           <thead className="sticky top-0 bg-slate-50 z-10">
             <tr className="text-slate-500 border-b border-slate-200">
-              <th className="text-left px-4 py-2.5 font-semibold">Timestamp (UTC)</th>
-              <th className="text-left px-4 py-2.5 font-semibold">User</th>
-              <th className="text-left px-4 py-2.5 font-semibold">Action</th>
-              <th className="text-left px-4 py-2.5 font-semibold">Entity</th>
-              <th className="text-left px-4 py-2.5 font-semibold">Summary Details</th>
+              <th className="text-left px-4 py-2.5 font-semibold">{tr("Waktu (UTC)", "Timestamp (UTC)")}</th>
+              <th className="text-left px-4 py-2.5 font-semibold">{tr("Pengguna", "User")}</th>
+              <th className="text-left px-4 py-2.5 font-semibold">{tr("Aksi", "Action")}</th>
+              <th className="text-left px-4 py-2.5 font-semibold">{tr("Entitas", "Entity")}</th>
+              <th className="text-left px-4 py-2.5 font-semibold">{tr("Ringkasan Rincian", "Summary Details")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
-                  Loading audit logs...
+                  {tr("Memuat log audit...", "Loading audit logs...")}
                 </td>
               </tr>
             ) : logs.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
-                  No audit trail records match your filter.
+                  {tr("Tidak ada catatan jejak audit yang cocok.", "No audit trail records match your filter.")}
                 </td>
               </tr>
             ) : (

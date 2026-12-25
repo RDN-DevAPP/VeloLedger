@@ -61,7 +61,7 @@ export function SettingsModule({
   onDatabaseReloaded,
   onNotify,
 }: SettingsModuleProps) {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
   const admin = isAdmin(currentUser.role);
   const [tab, setTab] = useState<SettingsTab>(initialTab);
 
@@ -91,15 +91,15 @@ export function SettingsModule({
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="bento-card p-5 flex flex-col gap-3.5">
-        <div>
+      <div className="bento-card p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="min-w-0">
           <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">
             {t("settings.title")}
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">{t("settings.subtitle")}</p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 self-start">
+        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 w-full max-w-full">
           {tabButton("tax-codes", t("settings.tabTax"), Percent, "text-[#D97706]")}
           {tabButton("linked-accounts", t("settings.tabLinked"), Link2, "text-[#10B981]")}
           {tabButton("currencies", t("settings.tabCurrencies"), Coins, "text-[#D97706]")}
@@ -176,9 +176,9 @@ export function SettingsModule({
             alt="VeloLedger"
             className="w-5 h-5 object-contain rounded"
           />
-          <span className="font-bold text-[#0F172A]">VeloLedger v1.1.0</span>
+          <span className="font-bold text-[#0F172A]">VeloLedger v1.1.1</span>
           <span className="text-slate-300">·</span>
-          <span>Offline-First Desktop Accounting</span>
+          <span>{tr("Akuntansi Lintas Platform Offline-First", "Offline-First Cross-Platform Accounting")}</span>
         </div>
         <span className="font-medium text-slate-500">
           © 2026 RDN-devApp. All rights reserved.

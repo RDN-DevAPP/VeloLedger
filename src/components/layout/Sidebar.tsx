@@ -147,7 +147,7 @@ export function Sidebar({ activeModule, userRole, onSelect }: SidebarProps) {
           </p>
         </div>
         <div className="px-1 flex items-center justify-between text-[10px] text-slate-500">
-          <span className="font-semibold text-slate-400">VeloLedger v1.1.0</span>
+          <span className="font-semibold text-slate-400">VeloLedger v1.1.1</span>
           <span>© 2026 RDN-devApp</span>
         </div>
       </div>

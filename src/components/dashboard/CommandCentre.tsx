@@ -270,7 +270,7 @@ export function CommandCentre({
         </div>
 
         {allowOps && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onNavigate("purchases", "enter")}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-all shadow-sm"
@@ -307,7 +307,7 @@ export function CommandCentre({
             </span>
           </div>
           <p
-            className={`mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold tracking-tight truncate ${
+            className={`mt-2.5 sm:mt-3 text-right font-financial text-[13px] sm:text-xl font-bold tracking-tight truncate ${
               bankCashTotal >= 0 ? "text-[#10B981]" : "text-[#E11D48]"
             }`}
           >
@@ -331,7 +331,7 @@ export function CommandCentre({
               <TrendingUp className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
+          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[13px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
             {formatMoney(totalAr, company.currency_code)}
           </p>
           <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
@@ -354,7 +354,7 @@ export function CommandCentre({
               <ShoppingBag className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
+          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[13px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
             {formatMoney(totalAp, company.currency_code)}
           </p>
           <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
@@ -386,7 +386,7 @@ export function CommandCentre({
             </span>
           </div>
           <p
-            className={`mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold tracking-tight truncate ${
+            className={`mt-2.5 sm:mt-3 text-right font-financial text-[13px] sm:text-xl font-bold tracking-tight truncate ${
               netProfitYtd >= 0 ? "text-[#10B981]" : "text-[#E11D48]"
             }`}
           >
@@ -517,7 +517,7 @@ export function CommandCentre({
                     </span>
                   </div>
                   <span className="font-financial text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[#0F172A]">
-                    {auditReport.pass_count}/6 Pass
+                    {auditReport.pass_count}/6 {tr("Lulus", "Pass")}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600 mt-2 leading-relaxed">
@@ -639,7 +639,7 @@ export function CommandCentre({
               {overdueInvoices.slice(0, 3).map((inv) => (
                 <div
                   key={`ar-${inv.id}`}
-                  className="rounded-xl bg-rose-50/60 border border-rose-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  className="rounded-xl bg-rose-50/60 border border-rose-200/80 px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -671,7 +671,7 @@ export function CommandCentre({
               {overdueBills.slice(0, 3).map((bill) => (
                 <div
                   key={`ap-${bill.id}`}
-                  className="rounded-xl bg-rose-50/60 border border-rose-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  className="rounded-xl bg-rose-50/60 border border-rose-200/80 px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -703,7 +703,7 @@ export function CommandCentre({
               {lowStockItems.slice(0, 4).map((it) => (
                 <div
                   key={`stk-${it.item_id}`}
-                  className="rounded-xl bg-amber-50/70 border border-amber-200/80 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  className="rounded-xl bg-amber-50/70 border border-amber-200/80 px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -792,18 +792,18 @@ export function CommandCentre({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-financial text-xs font-bold text-[#0F172A]">
-                            {tx.journal_no}
-                          </span>
-                          <span
-                            className={`inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                              tx.status === "Posted"
-                                ? "bg-emerald-50 text-[#10B981]"
-                                : "bg-rose-50 text-[#E11D48]"
-                            }`}
-                          >
-                            {tx.status}
-                          </span>
+                    <span className="font-financial text-xs font-bold text-[#0F172A] truncate">
+                      {tx.journal_no}
+                    </span>
+                    <span
+                      className={`inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                        tx.status === "Posted"
+                          ? "bg-emerald-50 text-[#10B981]"
+                          : "bg-rose-50 text-[#E11D48]"
+                      }`}
+                    >
+                      {tx.status === "Posted" ? tr("Terposting", "Posted") : tr("Dibatalkan", "Void")}
+                    </span>
                         </div>
                         <p className="text-xs font-medium text-slate-700 truncate mt-1">
                           {tx.memo || tx.source_module}
@@ -905,11 +905,11 @@ export function CommandCentre({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5">
+            <div className="p-4 sm:p-5 overflow-x-auto">
               {inspectDetail.entry.memo && (
                 <p className="text-xs text-slate-600 mb-3">{inspectDetail.entry.memo}</p>
               )}
-              <table className="w-full text-xs">
+              <table className="w-full min-w-[340px] text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="text-left py-2 font-semibold">{tr("Akun", "Account")}</th>

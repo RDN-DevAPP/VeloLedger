@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, X, Percent } from "lucide-react";
 import { api, extractErrorMessage } from "../../lib/api";
 import { formatBpsAsPercent, parsePercentToBps } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
 import type { Account, TaxCode } from "../../types/accounting";
 
 interface TaxCodesPanelProps {
@@ -17,6 +18,7 @@ export function TaxCodesPanel({
   onRefresh,
   onNotify,
 }: TaxCodesPanelProps) {
+  const { tr } = useI18n();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<TaxCode | null>(null);
   const [code, setCode] = useState("");
@@ -113,40 +115,41 @@ export function TaxCodesPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-5 py-4 shadow-card">
-        <div>
-          <h3 className="text-sm font-bold text-[#0F172A]">Tax Codes</h3>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 sm:px-5 py-4 shadow-card">
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-[#0F172A]">{tr("Kode Pajak", "Tax Codes")}</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Stored strictly as integer basis points (e.g., <span className="font-financial">1100 bps = 11.00%</span>) for exact tax calculation.
+            {tr("Disimpan sebagai basis point bilangan bulat (contoh:", "Stored strictly as integer basis points (e.g.,")}{" "}
+            <span className="font-financial">1100 bps = 11.00%</span>) {tr("untuk perhitungan pajak presisi.", "for exact tax calculation.")}
           </p>
         </div>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] transition-colors shadow-sm"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] transition-colors shadow-sm shrink-0 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
-          New Tax Code
+          {tr("Kode Pajak Baru", "New Tax Code")}
         </button>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[560px] text-left border-collapse">
             <thead>
               <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="py-3 pl-5 pr-3 w-28">Code</th>
-                <th className="py-3 px-3">Description</th>
-                <th className="py-3 px-3 text-right w-28">Rate</th>
-                <th className="py-3 px-3">Tax Collected Account</th>
-                <th className="py-3 px-3">Tax Paid Account</th>
-                <th className="py-3 pl-3 pr-5 text-right w-28">Actions</th>
+                <th className="py-3 pl-5 pr-3 w-28">{tr("Kode", "Code")}</th>
+                <th className="py-3 px-3">{tr("Deskripsi", "Description")}</th>
+                <th className="py-3 px-3 text-right w-28">{tr("Tarif", "Rate")}</th>
+                <th className="py-3 px-3">{tr("Akun Pajak Keluaran", "Tax Collected Account")}</th>
+                <th className="py-3 px-3">{tr("Akun Pajak Masukan", "Tax Paid Account")}</th>
+                <th className="py-3 pl-3 pr-5 text-right w-28">{tr("Aksi", "Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {taxCodes.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-400">
-                    No tax codes configured yet.
+                    {tr("Belum ada kode pajak yang dikonfigurasi.", "No tax codes configured yet.")}
                   </td>
                 </tr>
               ) : (

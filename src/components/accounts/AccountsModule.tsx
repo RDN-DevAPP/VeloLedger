@@ -67,11 +67,13 @@ export function AccountsModule({
       await onRefresh();
       onNotify(
         "success",
-        updated.is_active ? "Account Reactivated" : "Account Deactivated",
+        updated.is_active
+          ? tr("Akun Diaktifkan Kembali", "Account Reactivated")
+          : tr("Akun Dinonaktifkan", "Account Deactivated"),
         `${updated.code} — ${updated.name}`
       );
     } catch (err) {
-      onNotify("error", "Unable to Update Status", extractErrorMessage(err));
+      onNotify("error", tr("Gagal Memperbarui Status", "Unable to Update Status"), extractErrorMessage(err));
     }
   };
 
@@ -79,9 +81,13 @@ export function AccountsModule({
     try {
       await api.deleteAccount(account.id);
       await onRefresh();
-      onNotify("success", "Account Deleted", `${account.code} — ${account.name} has been removed.`);
+      onNotify(
+        "success",
+        tr("Akun Dihapus", "Account Deleted"),
+        tr(`${account.code} — ${account.name} telah dihapus.`, `${account.code} — ${account.name} has been removed.`)
+      );
     } catch (err) {
-      onNotify("error", "Cannot Delete Account", extractErrorMessage(err));
+      onNotify("error", tr("Tidak Dapat Menghapus Akun", "Cannot Delete Account"), extractErrorMessage(err));
     }
   };
 
@@ -89,8 +95,11 @@ export function AccountsModule({
     await onRefresh();
     onNotify(
       "success",
-      "Opening Balances Saved",
-      "All account opening balances have been persisted and balanced to Rp 0,00."
+      tr("Saldo Awal Tersimpan", "Opening Balances Saved"),
+      tr(
+        "Seluruh saldo awal akun telah disimpan dan seimbang Rp 0,00.",
+        "All account opening balances have been persisted and balanced to Rp 0,00."
+      )
     );
   };
 
@@ -123,15 +132,15 @@ export function AccountsModule({
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
       {/* Guided Bento Header & Sub-Navigation */}
-      <div className="bento-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+      <div className="bento-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">
             {t("accounts.title")}
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">{guidedSubtitle[subTab]}</p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 self-start">
+        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 w-full lg:w-auto max-w-full">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -171,7 +180,7 @@ export function AccountsModule({
           accounts={accounts}
           currencyCode={currencyCode}
           onSaved={handleOpeningSaved}
-          onError={(msg) => onNotify("error", "Validation Error", msg)}
+          onError={(msg) => onNotify("error", tr("Kesalahan Validasi", "Validation Error"), msg)}
         />
       )}
 
@@ -186,8 +195,11 @@ export function AccountsModule({
             setJournalRefreshTick((n) => n + 1);
             onNotify(
               "success",
-              "Journal Entry Posted",
-              `${entry.journal_no} recorded and account balances updated.`
+              tr("Jurnal Berhasil Diposting", "Journal Entry Posted"),
+              tr(
+                `${entry.journal_no} tercatat dan saldo akun telah diperbarui.`,
+                `${entry.journal_no} recorded and account balances updated.`
+              )
             );
           }}
           onNotify={onNotify}
@@ -214,7 +226,7 @@ export function AccountsModule({
           await onRefresh();
           onNotify(
             "success",
-            isNew ? "Account Created" : "Account Updated",
+            isNew ? tr("Akun Dibuat", "Account Created") : tr("Akun Diperbarui", "Account Updated"),
             `${acc.code} — ${acc.name}`
           );
         }}

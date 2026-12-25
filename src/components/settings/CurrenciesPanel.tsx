@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Coins, Plus, Trash2, RefreshCw } from "lucide-react";
 import { api, extractErrorMessage } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 import type { Currency } from "../../types/accounting";
 
 interface CurrenciesPanelProps {
@@ -24,6 +25,7 @@ export function CurrenciesPanel({
   onRefresh,
   onNotify,
 }: CurrenciesPanelProps) {
+  const { tr } = useI18n();
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [symbol, setSymbol] = useState("");
@@ -101,15 +103,17 @@ export function CurrenciesPanel({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card">
         <div className="flex items-center gap-2 mb-3">
           <Plus className="w-4 h-4 text-[#10B981]" />
-          <h3 className="text-sm font-bold text-[#0F172A]">Add or Update Currency Rate</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">
+            {tr("Tambah atau Perbarui Kurs Mata Uang", "Add or Update Currency Rate")}
+          </h3>
         </div>
         <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input
             type="text"
-            placeholder="Code (e.g. EUR, JPY)"
+            placeholder={tr("Kode (mis. EUR, JPY)", "Code (e.g. EUR, JPY)")}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             maxLength={6}
@@ -118,7 +122,7 @@ export function CurrenciesPanel({
           />
           <input
             type="text"
-            placeholder="Name (e.g. Euro)"
+            placeholder={tr("Nama (mis. Euro)", "Name (e.g. Euro)")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -126,7 +130,7 @@ export function CurrenciesPanel({
           />
           <input
             type="text"
-            placeholder="Symbol (e.g. €)"
+            placeholder={tr("Simbol (mis. €)", "Symbol (e.g. €)")}
             value={symbol}
             onChange={(e) => setSymbol(e.target.value)}
             required
@@ -134,7 +138,7 @@ export function CurrenciesPanel({
           />
           <input
             type="text"
-            placeholder={`Rate to ${baseCurrencyCode} (e.g. 17250)`}
+            placeholder={tr(`Kurs ke ${baseCurrencyCode} (mis. 17250)`, `Rate to ${baseCurrencyCode} (e.g. 17250)`)}
             value={rateInput}
             onChange={(e) => setRateInput(e.target.value)}
             required
@@ -145,28 +149,31 @@ export function CurrenciesPanel({
             disabled={saving}
             className="px-4 py-2 rounded-lg bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold disabled:opacity-50"
           >
-            {saving ? "Saving..." : "Save Currency"}
+            {saving ? tr("Menyimpan...", "Saving...") : tr("Simpan Mata Uang", "Save Currency")}
           </button>
         </form>
         <p className="text-[11px] text-slate-500 mt-2.5">
-          All exchange rates are stored internally as scaled integers (×10,000 for 4 decimal places)
-          and converted via 128-bit integer math into base {baseCurrencyCode} for General Ledger
-          postings.
+          {tr(
+            `Semua kurs disimpan secara internal sebagai bilangan bulat terskala (×10.000) dan dikonversi ke ${baseCurrencyCode} dengan aritmetika integer 128-bit untuk posting Buku Besar.`,
+            `All exchange rates are stored internally as scaled integers (×10,000 for 4 decimal places) and converted via 128-bit integer math into base ${baseCurrencyCode} for General Ledger postings.`
+          )}
         </p>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
           <Coins className="w-4 h-4 text-[#D97706]" />
-          <h3 className="text-sm font-bold text-[#0F172A]">Active Currencies ({currencies.length})</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">
+            {tr("Mata Uang Aktif", "Active Currencies")} ({currencies.length})
+          </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[460px] text-xs">
             <thead>
               <tr className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <th className="text-left px-4 py-2.5 font-semibold">Code</th>
-                <th className="text-left px-4 py-2.5 font-semibold">Currency</th>
-                <th className="text-left px-4 py-2.5 font-semibold">Symbol</th>
+                <th className="text-left px-4 py-2.5 font-semibold">{tr("Kode", "Code")}</th>
+                <th className="text-left px-4 py-2.5 font-semibold">{tr("Mata Uang", "Currency")}</th>
+                <th className="text-left px-4 py-2.5 font-semibold">{tr("Simbol", "Symbol")}</th>
                 <th className="text-right px-4 py-2.5 font-semibold">
                   Rate (1 Unit → {baseCurrencyCode})
                 </th>

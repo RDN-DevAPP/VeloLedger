@@ -3,6 +3,7 @@ import { CheckCircle2, AlertTriangle, RotateCcw, Save } from "lucide-react";
 import { api, extractErrorMessage } from "../../lib/api";
 import { computeLiveOpeningSummary } from "../../lib/accountTree";
 import { formatMoney } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
 import { CurrencyInput } from "../common/CurrencyInput";
 import { CLASSIFICATIONS, type Account, type OpeningBalanceSummary } from "../../types/accounting";
 
@@ -19,6 +20,7 @@ export function OpeningBalances({
   onSaved,
   onError,
 }: OpeningBalancesProps) {
+  const { tr } = useI18n();
   const detailAccounts = useMemo(
     () => accounts.filter((a) => a.account_type === "Detail" && a.is_active),
     [accounts]
@@ -62,7 +64,12 @@ export function OpeningBalances({
 
   const handleSave = async () => {
     if (!liveSummary.is_balanced) {
-      onError("Amount Left to be Allocated must equal Rp 0,00 before saving.");
+      onError(
+        tr(
+          "Selisih alokasi saldo awal harus tepat Rp 0,00 sebelum disimpan.",
+          "Amount Left to be Allocated must equal Rp 0,00 before saving."
+        )
+      );
       return;
     }
     setSaving(true);
@@ -80,11 +87,25 @@ export function OpeningBalances({
     }
   };
 
+  const classLabel = (key: string, fallback: string) => {
+    switch (key) {
+      case "Asset": return tr("Aset", "Assets");
+      case "Liability": return tr("Kewajiban", "Liabilities");
+      case "Equity": return tr("Ekuitas", "Equity");
+      case "Income": return tr("Pendapatan", "Income");
+      case "CostOfSales": return tr("HPP", "Cost of Sales");
+      case "Expense": return tr("Beban", "Expenses");
+      case "OtherIncome": return tr("Pendapatan Lain", "Other Income");
+      case "OtherExpense": return tr("Beban Lain", "Other Expenses");
+      default: return fallback;
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Live Validation Sticky Banner */}
       <div
-        className={`rounded-2xl border p-5 shadow-card transition-all ${
+        className={`rounded-2xl border p-4 sm:p-5 shadow-card transition-all ${
           liveSummary.is_balanced
             ? "bg-white border-emerald-200"
             : "bg-amber-50/70 border-amber-300"
@@ -101,12 +122,12 @@ export function OpeningBalances({
                 <AlertTriangle className="w-5 h-5" />
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Amount Left to be Allocated
+                {tr("Selisih Belum Dialokasikan", "Amount Left to be Allocated")}
               </p>
               <p
-                className={`text-2xl font-bold font-financial mt-0.5 ${
+                className={`text-xl sm:text-2xl font-bold font-financial mt-0.5 break-words ${
                   liveSummary.is_balanced ? "text-[#10B981]" : "text-[#D97706]"
                 }`}
               >
@@ -114,8 +135,14 @@ export function OpeningBalances({
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 {liveSummary.is_balanced
-                  ? "Accounting equation balanced: Assets = Liabilities + Equity."
-                  : "Adjust opening balances until Amount Left to be Allocated equals 0."}
+                  ? tr(
+                      "Persamaan akuntansi seimbang: Aset = Kewajiban + Ekuitas.",
+                      "Accounting equation balanced: Assets = Liabilities + Equity."
+                    )
+                  : tr(
+                      "Sesuaikan saldo awal hingga selisih alokasi tepat Rp 0,00.",
+                      "Adjust opening balances until Amount Left to be Allocated equals 0."
+                    )}
               </p>
             </div>
           </div>
@@ -125,7 +152,7 @@ export function OpeningBalances({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 bg-[#F8FAFC] border border-slate-200/80 rounded-xl px-4 py-2.5">
               <div>
                 <span className="text-[10px] font-semibold uppercase text-slate-400 block">
-                  Assets
+                  {tr("Aset", "Assets")}
                 </span>
                 <span className="font-financial text-xs font-bold text-[#0F172A]">
                   {formatMoney(liveSummary.total_assets, currencyCode)}
@@ -133,7 +160,7 @@ export function OpeningBalances({
               </div>
               <div>
                 <span className="text-[10px] font-semibold uppercase text-slate-400 block">
-                  Liabilities
+                  {tr("Kewajiban", "Liabilities")}
                 </span>
                 <span className="font-financial text-xs font-bold text-[#0F172A]">
                   {formatMoney(liveSummary.total_liabilities, currencyCode)}
@@ -141,7 +168,7 @@ export function OpeningBalances({
               </div>
               <div>
                 <span className="text-[10px] font-semibold uppercase text-slate-400 block">
-                  Equity
+                  {tr("Ekuitas", "Equity")}
                 </span>
                 <span className="font-financial text-xs font-bold text-[#059669]">
                   {formatMoney(liveSummary.total_equity, currencyCode)}
@@ -149,7 +176,7 @@ export function OpeningBalances({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {hasChanges && (
                 <button
                   type="button"
@@ -157,7 +184,7 @@ export function OpeningBalances({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Reset
+                  {tr("Reset", "Reset")}
                 </button>
               )}
               <button
@@ -167,7 +194,7 @@ export function OpeningBalances({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
               >
                 <Save className="w-3.5 h-3.5" />
-                {saving ? "Saving..." : "Save Opening Balances"}
+                {saving ? tr("Menyimpan...", "Saving...") : tr("Simpan Saldo Awal", "Save Opening Balances")}
               </button>
             </div>
           </div>
@@ -187,16 +214,20 @@ export function OpeningBalances({
               key={group.key}
               className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden"
             >
-              <div className="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="font-financial text-xs font-bold px-2 py-0.5 rounded bg-[#0F172A] text-white">
+              <div className="px-4 sm:px-5 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-financial text-xs font-bold px-2 py-0.5 rounded bg-[#0F172A] text-white shrink-0">
                     {group.prefix}-xxxx
                   </span>
-                  <h3 className="text-sm font-bold text-[#0F172A]">{group.shortLabel}</h3>
-                  <span className="text-xs text-slate-400">({group.items.length} accounts)</span>
+                  <h3 className="text-sm font-bold text-[#0F172A] truncate">
+                    {classLabel(group.key, group.shortLabel)}
+                  </h3>
+                  <span className="text-xs text-slate-400 shrink-0">
+                    ({group.items.length} {tr("akun", "accounts")})
+                  </span>
                 </div>
                 <span className="font-financial text-xs font-bold text-[#0F172A]">
-                  Subtotal: {formatMoney(groupTotal, currencyCode)}
+                  {tr("Subtotal", "Subtotal")}: {formatMoney(groupTotal, currencyCode)}
                 </span>
               </div>
 
@@ -207,7 +238,7 @@ export function OpeningBalances({
                   return (
                     <div
                       key={acc.id}
-                      className={`px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
+                      className={`px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
                         dirty ? "bg-emerald-50/30" : "hover:bg-[#F8FAFC]"
                       }`}
                     >

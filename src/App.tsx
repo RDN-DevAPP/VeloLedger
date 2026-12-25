@@ -172,8 +172,11 @@ export function App() {
       if (currentUser && !canAccessModule(currentUser.role, module)) {
         notify(
           "warning",
-          "Access Restricted",
-          `Your role (${currentUser.role}) does not have permission to open this module.`
+          tr("Akses Dibatasi", "Access Restricted"),
+          tr(
+            `Peran Anda (${currentUser.role}) tidak memiliki izin untuk membuka modul ini.`,
+            `Your role (${currentUser.role}) does not have permission to open this module.`
+          )
         );
         return;
       }
@@ -289,28 +292,56 @@ export function App() {
           if (canManageAccounting(currentUser.role)) {
             handleNavigate("accounts", "record-journal");
           } else {
-            notify("warning", "Access Restricted", "General Journal requires Accountant or Admin role.");
+            notify(
+              "warning",
+              tr("Akses Dibatasi", "Access Restricted"),
+              tr(
+                "Jurnal Umum memerlukan peran Accountant atau Admin.",
+                "General Journal requires Accountant or Admin role."
+              )
+            );
           }
         } else if (key === "i" && !e.shiftKey) {
           e.preventDefault();
           if (canOperateSalesPurchases(currentUser.role)) {
             handleNavigate("sales", "enter");
           } else {
-            notify("warning", "Read-Only Role", "Viewer accounts cannot create invoices.");
+            notify(
+              "warning",
+              tr("Akun Hanya-Baca", "Read-Only Role"),
+              tr(
+                "Akun Viewer tidak dapat membuat faktur penjualan.",
+                "Viewer accounts cannot create invoices."
+              )
+            );
           }
         } else if (key === "b" && !e.shiftKey) {
           e.preventDefault();
           if (canOperateSalesPurchases(currentUser.role)) {
             handleNavigate("purchases", "enter");
           } else {
-            notify("warning", "Read-Only Role", "Viewer accounts cannot create purchase bills.");
+            notify(
+              "warning",
+              tr("Akun Hanya-Baca", "Read-Only Role"),
+              tr(
+                "Akun Viewer tidak dapat membuat tagihan pembelian.",
+                "Viewer accounts cannot create purchase bills."
+              )
+            );
           }
         } else if (key === "r" && !e.shiftKey) {
           e.preventDefault();
           if (canViewReports(currentUser.role)) {
             handleNavigate("reports", "analysis");
           } else {
-            notify("warning", "Access Restricted", "Reports are hidden for Cashier accounts.");
+            notify(
+              "warning",
+              tr("Akses Dibatasi", "Access Restricted"),
+              tr(
+                "Laporan disembunyikan untuk akun Cashier.",
+                "Reports are hidden for Cashier accounts."
+              )
+            );
           }
         }
       }
@@ -351,18 +382,20 @@ export function App() {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
-          <h2 className="text-base font-bold text-[#0F172A]">Unable to Initialize VeloLedger</h2>
+          <h2 className="text-base font-bold text-[#0F172A]">
+            {tr("Gagal Memulai VeloLedger", "Unable to Initialize VeloLedger")}
+          </h2>
           <p className="text-sm text-rose-600 mt-2 leading-relaxed">{bootError}</p>
           {!isTauriRuntime() && (
             <p className="text-xs text-slate-500 mt-3 bg-[#F8FAFC] border border-slate-200 rounded-lg p-3 font-financial">
-              Run: npm run tauri dev
+              {tr("Jalankan", "Run")}: npm run tauri dev
             </p>
           )}
           <button
             onClick={bootstrap}
             className="mt-4 px-4 py-2 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800"
           >
-            Retry Connection
+            {tr("Coba Hubungkan Lagi", "Retry Connection")}
           </button>
         </div>
       </div>
@@ -405,8 +438,11 @@ export function App() {
             await refreshLedgerData();
             notify(
               "success",
-              "Company Ledger Initialized",
-              `${createdCompany.name} is ready with its Chart of Accounts, Tax Codes, and Linked Accounts.`
+              tr("Pembukuan Perusahaan Siap", "Company Ledger Initialized"),
+              tr(
+                `${createdCompany.name} siap digunakan lengkap dengan Daftar Akun, Kode Pajak, dan Akun Tertaut.`,
+                `${createdCompany.name} is ready with its Chart of Accounts, Tax Codes, and Linked Accounts.`
+              )
             );
           }}
         />

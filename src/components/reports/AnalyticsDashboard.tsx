@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TrendingUp, Percent, Activity, Users, Package } from "lucide-react";
 import { formatBpsAsPercent, formatMoney, formatQty } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
 import type { FinancialAnalytics } from "../../types/accounting";
 
 interface AnalyticsDashboardProps {
@@ -21,13 +22,14 @@ export function AnalyticsDashboard({
   currencyCode,
   loading,
 }: AnalyticsDashboardProps) {
+  const { tr } = useI18n();
   const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
   const [hoveredCashMonth, setHoveredCashMonth] = useState<number | null>(null);
 
   if (loading || !analytics) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-400">
-        Computing financial analytics...
+      <div className="bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 text-center text-sm text-slate-400">
+        {tr("Menghitung analitik keuangan...", "Computing financial analytics...")}
       </div>
     );
   }
@@ -77,24 +79,24 @@ export function AnalyticsDashboard({
   return (
     <div className="space-y-5">
       {/* Key Financial Ratios KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Gross Profit Margin</span>
-            <Percent className="w-4 h-4 text-[#10B981]" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">{tr("Margin Laba Kotor", "Gross Profit Margin")}</span>
+            <Percent className="w-4 h-4 text-[#10B981] shrink-0" />
           </div>
           <p className="font-financial text-2xl font-bold text-[#0F172A] mt-1.5">
             {formatBpsAsPercent(analytics.gross_margin_bps)}
           </p>
-          <p className="text-[11px] font-financial text-slate-400 mt-1">
-            Rev: {formatMoney(analytics.total_revenue_ytd, currencyCode)}
+          <p className="text-[11px] font-financial text-slate-400 mt-1 truncate">
+            {tr("Pend.", "Rev")}: {formatMoney(analytics.total_revenue_ytd, currencyCode)}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Net Profit Margin</span>
-            <TrendingUp className="w-4 h-4 text-[#10B981]" />
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">{tr("Margin Laba Bersih", "Net Profit Margin")}</span>
+            <TrendingUp className="w-4 h-4 text-[#10B981] shrink-0" />
           </div>
           <p
             className={`font-financial text-2xl font-bold mt-1.5 ${
@@ -103,34 +105,34 @@ export function AnalyticsDashboard({
           >
             {formatBpsAsPercent(analytics.net_margin_bps)}
           </p>
-          <p className="text-[11px] font-financial text-slate-400 mt-1">
-            Net: {formatMoney(analytics.net_profit_ytd, currencyCode)}
+          <p className="text-[11px] font-financial text-slate-400 mt-1 truncate">
+            {tr("Bersih", "Net")}: {formatMoney(analytics.net_profit_ytd, currencyCode)}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Current Ratio</span>
-            <Activity className="w-4 h-4 text-[#D97706]" />
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">{tr("Rasio Lancar", "Current Ratio")}</span>
+            <Activity className="w-4 h-4 text-[#D97706] shrink-0" />
           </div>
           <p className="font-financial text-2xl font-bold text-[#0F172A] mt-1.5">
             {analytics.current_ratio_bps > 0 ? formatRatioX(analytics.current_ratio_bps) : "—"}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">Current Assets / Current Liabilities</p>
+          <p className="text-[11px] text-slate-400 mt-1">{tr("Aset Lancar / Liabilitas Lancar", "Current Assets / Current Liabilities")}</p>
         </div>
 
-        <div className="bg-[#0F172A] text-white rounded-xl p-4 shadow-card">
-          <span className="text-xs font-medium text-slate-400 block">AR / AP Position</span>
+        <div className="bg-[#0F172A] text-white rounded-xl p-4 shadow-card min-w-0">
+          <span className="text-xs font-medium text-slate-400 block">{tr("Posisi Piutang / Utang", "AR / AP Position")}</span>
           <div className="mt-2 space-y-1 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Receivables (AR)</span>
-              <span className="font-financial font-bold text-emerald-400">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-400 truncate">{tr("Piutang (AR)", "Receivables (AR)")}</span>
+              <span className="font-financial font-bold text-emerald-400 shrink-0">
                 {formatMoney(analytics.total_ar, currencyCode)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Payables (AP)</span>
-              <span className="font-financial font-bold text-amber-400">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-400 truncate">{tr("Utang (AP)", "Payables (AP)")}</span>
+              <span className="font-financial font-bold text-amber-400 shrink-0">
                 {formatMoney(analytics.total_ap, currencyCode)}
               </span>
             </div>
@@ -139,25 +141,25 @@ export function AnalyticsDashboard({
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         {/* Monthly Revenue vs Expense vs Net Profit */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-card">
-          <div className="flex items-center justify-between mb-3">
-            <div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-card min-w-0 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
               <h4 className="text-sm font-bold text-[#0F172A]">
-                Revenue vs Expense (FY {analytics.fiscal_year})
+                {tr("Pendapatan vs Beban", "Revenue vs Expense")} (TB {analytics.fiscal_year})
               </h4>
-              <p className="text-xs text-slate-500">Monthly performance & net profit trend</p>
+              <p className="text-xs text-slate-500">{tr("Performa bulanan & tren laba bersih", "Monthly performance & net profit trend")}</p>
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-medium">
+            <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium shrink-0">
               <span className="inline-flex items-center gap-1.5 text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#0F172A]" /> Revenue
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#0F172A]" /> {tr("Pendapatan", "Revenue")}
               </span>
               <span className="inline-flex items-center gap-1.5 text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#D97706]" /> Expense
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#D97706]" /> {tr("Beban", "Expense")}
               </span>
               <span className="inline-flex items-center gap-1.5 text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" /> Net
+                <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" /> {tr("Bersih", "Net")}
               </span>
             </div>
           </div>

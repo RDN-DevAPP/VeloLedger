@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X, BookOpen, ArrowRight } from "lucide-react";
 import { formatMoney } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
 import type { Account, NavModule } from "../../types/accounting";
 
 interface QuickSearchModalProps {
@@ -12,16 +13,6 @@ interface QuickSearchModalProps {
   onNavigate: (module: NavModule, subTab?: string) => void;
 }
 
-const QUICK_NAV: { label: string; subtitle: string; target: NavModule; subTab?: string }[] = [
-  { label: "Enter Sales (Invoice / Quote)", subtitle: "Create customer invoice with perpetual COGS & PPN", target: "sales", subTab: "enter" },
-  { label: "Receive Customer Payments", subtitle: "Allocate receipts against open sales invoices", target: "sales", subTab: "receive-payments" },
-  { label: "Enter Purchases (Bill / PO)", subtitle: "Record supplier bill & update Moving Average Cost", target: "purchases", subTab: "enter" },
-  { label: "Pay Supplier Bills", subtitle: "Disburse payments against open AP bills", target: "purchases", subTab: "pay-bills" },
-  { label: "Inventory Items & Kartu Stok", subtitle: "Manage SKUs, stock valuation, and Stock Opname", target: "inventory", subTab: "items" },
-  { label: "Record Journal Entry", subtitle: "Post a manual General Journal entry (GJ)", target: "accounts", subTab: "record-journal" },
-  { label: "Reconcile Accounts", subtitle: "Match bank statement to ledger lines", target: "banking", subTab: "reconcile" },
-];
-
 export function QuickSearchModal({
   isOpen,
   onClose,
@@ -30,8 +21,54 @@ export function QuickSearchModal({
   onSelectAccount,
   onNavigate,
 }: QuickSearchModalProps) {
+  const { tr } = useI18n();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const quickNav: { label: string; subtitle: string; target: NavModule; subTab?: string }[] = [
+    {
+      label: tr("Buat Penjualan (Faktur / Penawaran)", "Enter Sales (Invoice / Quote)"),
+      subtitle: tr("Buat faktur pelanggan lengkap dengan HPP & PPN otomatis", "Create customer invoice with perpetual COGS & PPN"),
+      target: "sales",
+      subTab: "enter",
+    },
+    {
+      label: tr("Terima Pembayaran Pelanggan", "Receive Customer Payments"),
+      subtitle: tr("Alokasikan pembayaran terhadap faktur piutang terbuka", "Allocate receipts against open sales invoices"),
+      target: "sales",
+      subTab: "receive-payments",
+    },
+    {
+      label: tr("Catat Pembelian (Tagihan / PO)", "Enter Purchases (Bill / PO)"),
+      subtitle: tr("Input tagihan pemasok & perbarui HPP Rata-Rata Bergerak", "Record supplier bill & update Moving Average Cost"),
+      target: "purchases",
+      subTab: "enter",
+    },
+    {
+      label: tr("Bayar Tagihan Pemasok", "Pay Supplier Bills"),
+      subtitle: tr("Catat pembayaran atas tagihan utang yang terbuka", "Disburse payments against open AP bills"),
+      target: "purchases",
+      subTab: "pay-bills",
+    },
+    {
+      label: tr("Persediaan & Kartu Stok", "Inventory Items & Stock Card"),
+      subtitle: tr("Kelola barang, valuasi stok, dan Stok Opname", "Manage SKUs, stock valuation, and Stock Opname"),
+      target: "inventory",
+      subTab: "items",
+    },
+    {
+      label: tr("Catat Jurnal Umum", "Record Journal Entry"),
+      subtitle: tr("Posting entri Jurnal Umum (GJ) manual", "Post a manual General Journal entry (GJ)"),
+      target: "accounts",
+      subTab: "record-journal",
+    },
+    {
+      label: tr("Rekonsiliasi Rekening Bank", "Reconcile Accounts"),
+      subtitle: tr("Cocokkan mutasi rekening koran dengan buku besar", "Match bank statement to ledger lines"),
+      target: "banking",
+      subTab: "reconcile",
+    },
+  ];
 
   useEffect(() => {
     if (isOpen) {
@@ -57,7 +94,7 @@ export function QuickSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0F172A]/40 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4"
+      className="fixed inset-0 z-50 bg-[#0F172A]/40 backdrop-blur-[2px] flex items-start justify-center pt-16 sm:pt-20 px-3.5 sm:px-4"
       onClick={onClose}
     >
       <div
@@ -74,12 +111,15 @@ export function QuickSearchModal({
             onKeyDown={(e) => {
               if (e.key === "Escape") onClose();
             }}
-            placeholder="Search account code (e.g. 1-1120), name, or jump to workflow..."
-            className="flex-1 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
+            placeholder={tr(
+              "Cari kode akun (mis. 1-1120), nama, atau buka menu...",
+              "Search account code (e.g. 1-1120), name, or jump to workflow..."
+            )}
+            className="flex-1 min-w-0 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
           />
           <button
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-md"
+            className="p-1 text-slate-400 hover:text-slate-600 rounded-md shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -89,22 +129,22 @@ export function QuickSearchModal({
           {!query.trim() && (
             <div className="mb-2">
               <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Quick Workflows
+                {tr("Pintasan Alur Kerja", "Quick Workflows")}
               </p>
-              {QUICK_NAV.map((item) => (
+              {quickNav.map((item) => (
                 <button
                   key={`${item.target}-${item.subTab ?? ""}`}
                   onClick={() => {
                     onNavigate(item.target, item.subTab);
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#F8FAFC] text-left transition-colors"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-[#F8FAFC] text-left transition-colors"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-[#0F172A]">{item.label}</p>
-                    <p className="text-xs text-slate-500">{item.subtitle}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#0F172A] truncate">{item.label}</p>
+                    <p className="text-xs text-slate-500 truncate">{item.subtitle}</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-300" />
+                  <ArrowRight className="w-4 h-4 text-slate-300 shrink-0" />
                 </button>
               ))}
             </div>
@@ -112,11 +152,11 @@ export function QuickSearchModal({
 
           <div>
             <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Accounts ({filteredAccounts.length})
+              {tr("Daftar Akun", "Accounts")} ({filteredAccounts.length})
             </p>
             {filteredAccounts.length === 0 ? (
               <p className="px-3 py-6 text-center text-sm text-slate-400">
-                No matching accounts found.
+                {tr("Tidak ada akun yang cocok.", "No matching accounts found.")}
               </p>
             ) : (
               filteredAccounts.map((acc) => (
@@ -126,23 +166,23 @@ export function QuickSearchModal({
                     onSelectAccount(acc);
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#F8FAFC] text-left transition-colors"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-[#F8FAFC] text-left transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                     <BookOpen
                       className={`w-4 h-4 shrink-0 ${
                         acc.account_type === "Header" ? "text-[#0F172A]" : "text-slate-400"
                       }`}
                     />
-                    <span className="font-financial text-xs font-semibold text-[#0F172A] bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="font-financial text-xs font-semibold text-[#0F172A] bg-slate-100 px-2 py-0.5 rounded shrink-0">
                       {acc.code}
                     </span>
                     <span className="text-sm text-slate-700 truncate">{acc.name}</span>
                   </div>
-                  <span className="font-financial text-xs font-medium text-slate-600 shrink-0 ml-3">
+                  <span className="font-financial text-xs font-medium text-slate-600 shrink-0 ml-2">
                     {acc.account_type === "Detail"
                       ? formatMoney(acc.current_balance, currencyCode)
-                      : "Header"}
+                      : tr("Induk", "Header")}
                   </span>
                 </button>
               ))

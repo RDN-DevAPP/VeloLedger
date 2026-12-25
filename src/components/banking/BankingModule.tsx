@@ -79,15 +79,15 @@ export function BankingModule({
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="bento-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+      <div className="bento-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">
             {t("banking.title")}
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">{guidedSubtitle[subTab]}</p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 self-start">
+        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 w-full lg:w-auto max-w-full">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -118,8 +118,8 @@ export function BankingModule({
           currencyCode={currencyCode}
           onRecorded={(entry) =>
             handleLedgerChanged(
-              "Spend Money Recorded",
-              `${entry.journal_no} posted and bank balance updated.`
+              tr("Kas Keluar Tercatat", "Spend Money Recorded"),
+              tr(`${entry.journal_no} diposting dan saldo bank diperbarui.`, `${entry.journal_no} posted and bank balance updated.`)
             )
           }
           onNotify={onNotify}
@@ -135,8 +135,8 @@ export function BankingModule({
           currencyCode={currencyCode}
           onRecorded={(entry) =>
             handleLedgerChanged(
-              "Receive Money Recorded",
-              `${entry.journal_no} posted and bank balance updated.`
+              tr("Kas Masuk Tercatat", "Receive Money Recorded"),
+              tr(`${entry.journal_no} diposting dan saldo bank diperbarui.`, `${entry.journal_no} posted and bank balance updated.`)
             )
           }
           onNotify={onNotify}
@@ -149,8 +149,8 @@ export function BankingModule({
           currencyCode={currencyCode}
           onRecorded={(entry) =>
             handleLedgerChanged(
-              "Transfer Completed",
-              `${entry.journal_no} transferred funds between accounts.`
+              tr("Transfer Dana Selesai", "Transfer Completed"),
+              tr(`${entry.journal_no} berhasil memindahkan dana antar akun.`, `${entry.journal_no} transferred funds between accounts.`)
             )
           }
           onNotify={onNotify}

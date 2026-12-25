@@ -21,7 +21,7 @@ export function ReportToolbar({
 }: ReportToolbarProps) {
   const { t } = useI18n();
   return (
-    <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 bg-[#F8FAFC] border-b border-slate-200">
+    <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-[#F8FAFC] border-b border-slate-200">
       <div>
         <h3 className="text-base font-bold text-[#0F172A]">{title}</h3>
         <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
@@ -111,7 +111,7 @@ export function PrintableSignatureFooter() {
   const { t } = useI18n();
   return (
     <div className="print-only mt-12 pt-6 border-t border-slate-200">
-      <div className="grid grid-cols-3 gap-8 text-center text-xs text-slate-600">
+      <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 sm:gap-8 text-center text-xs text-slate-600">
         <div>
           <p className="font-semibold text-[#0F172A]">{t("reports.preparedBy")}</p>
           <div className="h-16 border-b border-slate-400 mx-4" />

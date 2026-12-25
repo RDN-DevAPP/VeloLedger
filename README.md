@@ -2,7 +2,7 @@
   <img src="public/veloledger-logo.png" alt="VeloLedger Logo" width="96" />
 </p>
 
-<h1 align="center">VeloLedger v1.1.0</h1>
+<h1 align="center">VeloLedger v1.1.1</h1>
 
 <p align="center">
   <strong>Aplikasi Akuntansi Offline-First Berbasis Rust, Tauri v2 & SQLite</strong><br/>
@@ -10,46 +10,46 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_android-arm64.apk">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_android-arm64.apk">
     <img src="https://img.shields.io/badge/Unduh_Android-.apk_(arm64)-10B981?style=for-the-badge&logo=android" alt="Download Android APK" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_ios-arm64-unsigned.ipa">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_ios-arm64-unsigned.ipa">
     <img src="https://img.shields.io/badge/Unduh_iOS-.ipa_(arm64)-0F172A?style=for-the-badge&logo=apple" alt="Download iOS IPA" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64-setup.exe">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64-setup.exe">
     <img src="https://img.shields.io/badge/Unduh_Windows-.exe_(NSIS)-059669?style=for-the-badge&logo=windows" alt="Download Windows" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_aarch64.dmg">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_aarch64.dmg">
     <img src="https://img.shields.io/badge/Unduh_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple" alt="Download macOS Apple Silicon" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64.dmg">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64.dmg">
     <img src="https://img.shields.io/badge/Unduh_macOS-Intel_.dmg-334155?style=for-the-badge&logo=apple" alt="Download macOS Intel" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.deb">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.deb">
     <img src="https://img.shields.io/badge/Unduh_Linux-.deb-D97706?style=for-the-badge&logo=ubuntu" alt="Download Linux DEB" />
   </a>
-  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.AppImage">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.AppImage">
     <img src="https://img.shields.io/badge/Unduh_Linux-.AppImage-B45309?style=for-the-badge&logo=linux" alt="Download Linux AppImage" />
   </a>
 </p>
 
 ---
 
-## Unduh Langsung Installer VeloLedger v1.1.0 (Desktop & Mobile)
+## Unduh Langsung Installer VeloLedger v1.1.1 (Desktop & Mobile)
 
-Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% langsung unduh tanpa perlu login** (seluruh file rilis juga tersedia di **[GitHub Releases v1.1.0](https://github.com/RDN-DevAPP/VeloLedger/releases/tag/v1.1.0)**):
+Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% langsung unduh tanpa perlu login** (seluruh file rilis juga tersedia di **[GitHub Releases v1.1.1](https://github.com/RDN-DevAPP/VeloLedger/releases/tag/v1.1.1)**):
 
 | Sistem Operasi | Arsitektur | File Installer (Klik untuk Unduh Langsung) | Panduan Instalasi |
 | :--- | :--- | :--- | :--- |
-| **Android** (HP / Tablet) | `arm64-v8a` | [**`VeloLedger_1.1.0_android-arm64.apk`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_android-arm64.apk) *(Signed — Siap Install)* | [Cara Instal Android](#android-hp--tablet--apk) |
-| **iOS** (iPhone / iPad) | `arm64` | [**`VeloLedger_1.1.0_ios-arm64-unsigned.ipa`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_ios-arm64-unsigned.ipa) *(Unsigned — Sideload)* | [Cara Instal iOS](#ios-iphone--ipad--ipa) |
-| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.1.0_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64-setup.exe) *(NSIS — Direkomendasikan)* | [Cara Instal Windows](#windows-10--11--64-bit) |
-| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.1.0_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64_en-US.msi) *(MSI — Kantor/IT)* | [Cara Instal Windows](#windows-10--11--64-bit) |
-| **macOS** (M1/M2/M3/M4) | Apple Silicon (`aarch64`) | [**`VeloLedger_1.1.0_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_aarch64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
-| **macOS** (Intel) | Intel (`x64`) | [**`VeloLedger_1.1.0_x64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
-| **Linux** (Ubuntu / Debian / Mint) | x64 (`amd64`) | [**`VeloLedger_1.1.0_amd64.deb`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.deb) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
-| **Linux** (Fedora / RHEL / openSUSE) | x64 (`x86_64`) | [**`VeloLedger-1.1.0-1.x86_64.rpm`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger-1.1.0-1.x86_64.rpm) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
-| **Linux** (Semua Distro) | x64 (`amd64`) | [**`VeloLedger_1.1.0_amd64.AppImage`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.AppImage) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+| **Android** (HP / Tablet) | `arm64-v8a` | [**`VeloLedger_1.1.1_android-arm64.apk`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_android-arm64.apk) *(Signed — Siap Install)* | [Cara Instal Android](#android-hp--tablet--apk) |
+| **iOS** (iPhone / iPad) | `arm64` | [**`VeloLedger_1.1.1_ios-arm64-unsigned.ipa`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_ios-arm64-unsigned.ipa) *(Unsigned — Sideload)* | [Cara Instal iOS](#ios-iphone--ipad--ipa) |
+| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.1.1_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64-setup.exe) *(NSIS — Direkomendasikan)* | [Cara Instal Windows](#windows-10--11--64-bit) |
+| **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.1.1_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64_en-US.msi) *(MSI — Kantor/IT)* | [Cara Instal Windows](#windows-10--11--64-bit) |
+| **macOS** (M1/M2/M3/M4) | Apple Silicon (`aarch64`) | [**`VeloLedger_1.1.1_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_aarch64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
+| **macOS** (Intel) | Intel (`x64`) | [**`VeloLedger_1.1.1_x64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
+| **Linux** (Ubuntu / Debian / Mint) | x64 (`amd64`) | [**`VeloLedger_1.1.1_amd64.deb`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.deb) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+| **Linux** (Fedora / RHEL / openSUSE) | x64 (`x86_64`) | [**`VeloLedger-1.1.1-1.x86_64.rpm`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger-1.1.1-1.x86_64.rpm) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
+| **Linux** (Semua Distro) | x64 (`amd64`) | [**`VeloLedger_1.1.1_amd64.AppImage`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.AppImage) | [Cara Instal Linux](#linux-ubuntudebian-fedorarhel-appimage) |
 
 > Panduan instalasi mendalam, pemecahan masalah (*troubleshooting*), migrasi database, dan cara *uninstall* tersedia di **[`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](docs/PANDUAN_INSTALASI_SEMUA_OS.md)**.
 
@@ -57,7 +57,7 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 
 ## Daftar Isi
 
-- [Unduh Langsung Installer VeloLedger v1.1.0 (Desktop & Mobile)](#unduh-langsung-installer-veloledger-v110-desktop--mobile)
+- [Unduh Langsung Installer VeloLedger v1.1.1 (Desktop & Mobile)](#unduh-langsung-installer-veloledger-v110-desktop--mobile)
 - [Fitur Utama](#fitur-utama)
 - [Panduan Instalasi per Sistem Operasi](#panduan-instalasi-per-sistem-operasi)
   - [Android (HP / Tablet — `.apk`)](#android-hp--tablet--apk)
@@ -91,8 +91,8 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 **Persyaratan:** Android 8.0 (Oreo) atau lebih baru, arsitektur `arm64-v8a` (hampir semua HP Android modern).
 
 1. Unduh langsung APK **siap install (sudah ditandatangani & di-align, tanpa login)**:
-   - [**`VeloLedger_1.1.0_android-arm64.apk`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_android-arm64.apk)
-2. Ketuk file **`VeloLedger_1.1.0_android-arm64.apk`** langsung dari notifikasi Download atau File Manager di HP Android Anda.
+   - [**`VeloLedger_1.1.1_android-arm64.apk`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_android-arm64.apk)
+2. Ketuk file **`VeloLedger_1.1.1_android-arm64.apk`** langsung dari notifikasi Download atau File Manager di HP Android Anda.
 3. Jika muncul peringatan **"Untuk keamanan Anda, ponsel tidak diizinkan menginstal aplikasi tidak dikenal"**:
    - Ketuk **Setelan / Settings**.
    - Aktifkan **Izinkan dari sumber ini / Allow from this source** untuk aplikasi Browser atau File Manager yang Anda gunakan.
@@ -108,10 +108,10 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 **Persyaratan:** iOS 14+ atau iPadOS 14+.
 
 1. Unduh langsung file `.ipa` unsigned (tanpa login):
-   - [**`VeloLedger_1.1.0_ios-arm64-unsigned.ipa`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_ios-arm64-unsigned.ipa)
+   - [**`VeloLedger_1.1.1_ios-arm64-unsigned.ipa`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_ios-arm64-unsigned.ipa)
 2. Karena Apple mewajibkan tanda tangan kode untuk setiap aplikasi iOS, pasang file `.ipa` menggunakan salah satu cara berikut:
-   - **Sideloadly (Windows / macOS — paling mudah):** Buka Sideloadly → hubungkan iPhone via kabel USB → seret `VeloLedger_1.1.0_ios-arm64-unsigned.ipa` → masukkan Apple ID Anda → klik **Start**.
-   - **AltStore (Windows / macOS):** Buka AltStore di iPhone → tab **My Apps** → ketuk **`+`** → pilih `VeloLedger_1.1.0_ios-arm64-unsigned.ipa`.
+   - **Sideloadly (Windows / macOS — paling mudah):** Buka Sideloadly → hubungkan iPhone via kabel USB → seret `VeloLedger_1.1.1_ios-arm64-unsigned.ipa` → masukkan Apple ID Anda → klik **Start**.
+   - **AltStore (Windows / macOS):** Buka AltStore di iPhone → tab **My Apps** → ketuk **`+`** → pilih `VeloLedger_1.1.1_ios-arm64-unsigned.ipa`.
    - **TrollStore (iOS kompatibel):** Langsung buka file `.ipa` → **Open in TrollStore → Install** (permanen).
    - **Build langsung via Xcode (macOS Developer):** Lihat langkah di **[`docs/MOBILE_BUILD.md`](docs/MOBILE_BUILD.md)**.
 3. Setelah terpasang (khusus Sideloadly/AltStore dengan Apple ID gratis), buka **Settings → General → VPN & Device Management** → ketuk email Apple ID Anda → **Trust**, lalu jalankan **VeloLedger**.
@@ -123,8 +123,8 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 **Persyaratan:** Windows 10 (1809+) atau Windows 11 64-bit, RAM minimal 4 GB, dan **Microsoft Edge WebView2 Runtime** (sudah terpasang otomatis di Windows 11 dan Windows 10 terbaru).
 
 1. Unduh installer langsung:
-   - [**VeloLedger_1.1.0_x64-setup.exe**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64-setup.exe) *(NSIS — direkomendasikan)*
-   - [**VeloLedger_1.1.0_x64_en-US.msi**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64_en-US.msi) *(MSI)*
+   - [**VeloLedger_1.1.1_x64-setup.exe**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64-setup.exe) *(NSIS — direkomendasikan)*
+   - [**VeloLedger_1.1.1_x64_en-US.msi**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64_en-US.msi) *(MSI)*
 2. Klik dua kali file installer untuk menjalankan wizard instalasi.
 3. Jika muncul peringatan **Windows Defender SmartScreen** (*"Windows protected your PC"*):
    - Klik **More info** (*Informasi selengkapnya*).
@@ -138,8 +138,8 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 **Persyaratan:** macOS 12 (Monterey) atau lebih baru.
 
 1. Unduh installer sesuai prosesor Mac Anda (cek di menu Apple ** → About This Mac**):
-   - Chip **Apple M1/M2/M3/M4** → [**VeloLedger_1.1.0_aarch64.dmg**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_aarch64.dmg)
-   - Prosesor **Intel** → [**VeloLedger_1.1.0_x64.dmg**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_x64.dmg)
+   - Chip **Apple M1/M2/M3/M4** → [**VeloLedger_1.1.1_aarch64.dmg**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_aarch64.dmg)
+   - Prosesor **Intel** → [**VeloLedger_1.1.1_x64.dmg**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_x64.dmg)
 2. Buka file `.dmg`, lalu seret (*drag & drop*) ikon **VeloLedger.app** ke folder **Applications**.
 3. Saat pertama kali dibuka, jika macOS menampilkan pesan *"VeloLedger cannot be opened because the developer cannot be verified"* atau *"damaged"*:
    - **Cara 1 (System Settings):** Buka **System Settings → Privacy & Security**, gulir ke bawah, lalu klik **Open Anyway** pada pesan VeloLedger.
@@ -156,26 +156,26 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini — **100% 
 **Persyaratan:** Distro Linux 64-bit dengan `webkit2gtk-4.1` dan `libgtk-3`.
 
 #### A. Ubuntu / Debian / Linux Mint (`.deb`)
-Unduh langsung: [**VeloLedger_1.1.0_amd64.deb**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.deb)
+Unduh langsung: [**VeloLedger_1.1.1_amd64.deb**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.deb)
 ```bash
 sudo apt update
-sudo apt install ./VeloLedger_1.1.0_amd64.deb
+sudo apt install ./VeloLedger_1.1.1_amd64.deb
 ```
 Jalankan melalui menu aplikasi atau ketik `veloledger` di terminal.
 
 #### B. Fedora / RHEL / Rocky / AlmaLinux (`.rpm`)
-Unduh langsung: [**VeloLedger-1.1.0-1.x86_64.rpm**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger-1.1.0-1.x86_64.rpm)
+Unduh langsung: [**VeloLedger-1.1.1-1.x86_64.rpm**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger-1.1.1-1.x86_64.rpm)
 ```bash
-sudo dnf install ./VeloLedger-1.1.0-1.x86_64.rpm
+sudo dnf install ./VeloLedger-1.1.1-1.x86_64.rpm
 ```
 
 #### C. Semua Distro Linux (`.AppImage` — Portabel)
-Unduh langsung: [**VeloLedger_1.1.0_amd64.AppImage**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_amd64.AppImage)
+Unduh langsung: [**VeloLedger_1.1.1_amd64.AppImage**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_amd64.AppImage)
 ```bash
-chmod +x VeloLedger_1.1.0_amd64.AppImage
-./VeloLedger_1.1.0_amd64.AppImage
+chmod +x VeloLedger_1.1.1_amd64.AppImage
+./VeloLedger_1.1.1_amd64.AppImage
 ```
-> **Catatan Ubuntu 22.04 / 24.04 untuk AppImage:** Jika AppImage gagal dijalankan karena FUSE, jalankan `./VeloLedger_1.1.0_amd64.AppImage --appimage-extract-and-run` atau pasang `sudo apt install libfuse2` (`libfuse2t64` di Ubuntu 24.04).
+> **Catatan Ubuntu 22.04 / 24.04 untuk AppImage:** Jika AppImage gagal dijalankan karena FUSE, jalankan `./VeloLedger_1.1.1_amd64.AppImage --appimage-extract-and-run` atau pasang `sudo apt install libfuse2` (`libfuse2t64` di Ubuntu 24.04).
 
 ---
 
@@ -248,7 +248,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Untuk membangun installer seluruh OS (Desktop & Mobile) sekaligus secara otomatis melalui GitHub Actions, dorong tag versi baru (contoh `v1.1.0`) atau jalankan workflow **Release VeloLedger (Windows, macOS, Linux, Android, iOS)** pada tab **Actions**.
+Untuk membangun installer seluruh OS (Desktop & Mobile) sekaligus secara otomatis melalui GitHub Actions, dorong tag versi baru (contoh `v1.1.1`) atau jalankan workflow **Release VeloLedger (Windows, macOS, Linux, Android, iOS)** pada tab **Actions**.
 
 ---
 

@@ -496,7 +496,7 @@ export function ReportsModule({
           )}
 
           {tab === "general-ledger" && (
-            <div className="min-w-[260px]">
+            <div className="w-full sm:w-auto sm:min-w-[260px] min-w-0">
               <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                 Account Filter
               </label>

@@ -61,8 +61,8 @@ export function BankRegister({
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-wrap items-end gap-3">
-        <div className="flex-1 min-w-[240px]">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 shadow-card flex flex-wrap items-end gap-3">
+        <div className="w-full sm:flex-1 sm:min-w-[240px] min-w-0">
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">
             Bank / Cash Account
           </label>

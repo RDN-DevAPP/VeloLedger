@@ -80,8 +80,8 @@ export function TransactionJournal({
   return (
     <div className="space-y-4">
       {/* Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-wrap items-end gap-3">
-        <div className="flex-1 min-w-[200px]">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 shadow-card flex flex-wrap items-end gap-3">
+        <div className="w-full sm:flex-1 sm:min-w-[200px] min-w-0">
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">Search</label>
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -344,8 +344,8 @@ export function TransactionJournal({
               </button>
             </div>
 
-            <div className="p-6 max-h-[60vh] overflow-y-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="p-4 sm:p-6 max-h-[60vh] overflow-y-auto overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th className="py-2 pr-3">Account</th>

@@ -3,6 +3,7 @@ import { Database, Download, Upload, FolderOpen, ShieldAlert, CheckCircle2, Smar
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, extractErrorMessage } from "../../lib/api";
 import { todayIsoDate } from "../../lib/currency";
+import { useI18n } from "../../lib/i18n";
 import type { DatabaseInfo, LocalBackupFile, PlatformStorageInfo } from "../../types/accounting";
 
 interface BackupRestorePanelProps {
@@ -17,6 +18,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupRestorePanelProps) {
+  const { tr } = useI18n();
   const [info, setInfo] = useState<DatabaseInfo | null>(null);
   const [storageInfo, setStorageInfo] = useState<PlatformStorageInfo | null>(null);
   const [localBackups, setLocalBackups] = useState<LocalBackupFile[]>([]);
@@ -48,15 +50,21 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       const res = await api.backupDatabase(null);
       await loadInfo();
       setLastBackupMsg(
-        `Vault snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
+        tr(
+          `Snapshot brankas tersimpan (${formatBytes(res.size_bytes)}) di ${res.file_path}`,
+          `Vault snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
+        )
       );
       onNotify(
         "success",
-        "Backup Saved to App Vault",
-        `Saved ${formatBytes(res.size_bytes)} snapshot inside sandboxed app storage.`
+        tr("Cadangan Tersimpan di Brankas", "Backup Saved to App Vault"),
+        tr(
+          `Snapshot ${formatBytes(res.size_bytes)} tersimpan aman di penyimpanan aplikasi.`,
+          `Saved ${formatBytes(res.size_bytes)} snapshot inside sandboxed app storage.`
+        )
       );
     } catch (err) {
-      onNotify("error", "Vault Backup Failed", extractErrorMessage(err));
+      onNotify("error", tr("Cadangan Brankas Gagal", "Vault Backup Failed"), extractErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -70,7 +78,7 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
     try {
       const defaultName = `VeloLedger_Backup_${todayIsoDate()}.vlb`;
       const destPath = await save({
-        title: "Save VeloLedger Backup Snapshot",
+        title: tr("Simpan Snapshot Cadangan VeloLedger", "Save VeloLedger Backup Snapshot"),
         defaultPath: defaultName,
         filters: [
           { name: "VeloLedger Backup (.vlb)", extensions: ["vlb", "veloledger", "sqlite", "db"] },
@@ -84,15 +92,21 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       );
       await loadInfo();
       setLastBackupMsg(
-        `Snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
+        tr(
+          `Snapshot tersimpan (${formatBytes(res.size_bytes)}) di ${res.file_path}`,
+          `Snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
+        )
       );
       onNotify(
         "success",
-        "Database Backup Complete",
-        `Saved ${formatBytes(res.size_bytes)} snapshot via SQLite Online Backup API.`
+        tr("Cadangan Database Selesai", "Database Backup Complete"),
+        tr(
+          `Snapshot ${formatBytes(res.size_bytes)} tersimpan melalui SQLite Online Backup API.`,
+          `Saved ${formatBytes(res.size_bytes)} snapshot via SQLite Online Backup API.`
+        )
       );
     } catch (err) {
-      onNotify("error", "Backup Failed", extractErrorMessage(err));
+      onNotify("error", tr("Cadangan Gagal", "Backup Failed"), extractErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -100,7 +114,10 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
 
   const restoreFromPath = async (selectedPath: string) => {
     const confirmed = window.confirm(
-      `Restore database from:\n${selectedPath}\n\nVeloLedger will automatically create a pre-restore safety backup of your current ledger first, validate the selected file's schema, and replace the active ledger. Continue?`
+      tr(
+        `Pulihkan database dari:\n${selectedPath}\n\nVeloLedger akan otomatis membuat cadangan pengaman dari buku besar saat ini, memvalidasi skema file pilihan, lalu mengganti database aktif. Lanjutkan?`,
+        `Restore database from:\n${selectedPath}\n\nVeloLedger will automatically create a pre-restore safety backup of your current ledger first, validate the selected file's schema, and replace the active ledger. Continue?`
+      )
     );
     if (!confirmed) return;
 
@@ -111,13 +128,16 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       await onDatabaseReloaded();
       onNotify(
         "success",
-        "Database Restored Successfully",
+        tr("Database Berhasil Dipulihkan", "Database Restored Successfully"),
         res.safety_backup_path
-          ? `Safety backup created at ${res.safety_backup_path}`
-          : "Ledger reloaded from backup snapshot."
+          ? tr(
+              `Cadangan pengaman dibuat di ${res.safety_backup_path}`,
+              `Safety backup created at ${res.safety_backup_path}`
+            )
+          : tr("Buku besar dimuat ulang dari snapshot.", "Ledger reloaded from backup snapshot.")
       );
     } catch (err) {
-      onNotify("error", "Restore Failed", extractErrorMessage(err));
+      onNotify("error", tr("Pemulihan Gagal", "Restore Failed"), extractErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -126,7 +146,7 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
   const handleRestore = async () => {
     try {
       const selected = await open({
-        title: "Select VeloLedger Backup File to Restore",
+        title: tr("Pilih File Cadangan VeloLedger", "Select VeloLedger Backup File to Restore"),
         multiple: false,
         filters: [
           { name: "VeloLedger Backup", extensions: ["vlb", "veloledger", "sqlite", "db"] },
@@ -135,14 +155,14 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       if (!selected || typeof selected !== "string") return;
       await restoreFromPath(selected);
     } catch (err) {
-      onNotify("error", "Restore Failed", extractErrorMessage(err));
+      onNotify("error", tr("Pemulihan Gagal", "Restore Failed"), extractErrorMessage(err));
     }
   };
 
   const handleSwitchCompanyFile = async () => {
     try {
       const selected = await open({
-        title: "Open Existing VeloLedger Company File",
+        title: tr("Buka File Perusahaan VeloLedger", "Open Existing VeloLedger Company File"),
         multiple: false,
         filters: [
           { name: "VeloLedger Company Database", extensions: ["sqlite", "vlb", "veloledger", "db"] },
@@ -154,9 +174,13 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       const nextInfo = await api.switchCompanyFile(selected);
       setInfo(nextInfo);
       await onDatabaseReloaded();
-      onNotify("success", "Company File Switched", `Now connected to ${nextInfo.db_path}`);
+      onNotify(
+        "success",
+        tr("File Perusahaan Diganti", "Company File Switched"),
+        tr(`Sekarang terhubung ke ${nextInfo.db_path}`, `Now connected to ${nextInfo.db_path}`)
+      );
     } catch (err) {
-      onNotify("error", "Switch Company File Failed", extractErrorMessage(err));
+      onNotify("error", tr("Gagal Mengganti File", "Switch Company File Failed"), extractErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -165,20 +189,22 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
   return (
     <div className="space-y-5">
       {/* Active Vault Info */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-        <div className="flex items-start justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0">
               <Database className="w-5 h-5 text-[#10B981]" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A]">Active SQLite Company File</h3>
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                {tr("File Perusahaan SQLite Aktif", "Active SQLite Company File")}
+              </h3>
               <p className="text-xs font-financial text-slate-600 mt-1 break-all">
-                {info?.db_path ?? "Loading database location..."}
+                {info?.db_path ?? tr("Memuat lokasi database...", "Loading database location...")}
               </p>
               {info && (
                 <p className="text-[11px] text-slate-500 mt-1 font-financial">
-                  File size: {formatBytes(info.size_bytes)} · Journal Mode: WAL · Atomic Online Backup Ready
+                  {tr("Ukuran file", "File size")}: {formatBytes(info.size_bytes)} · WAL · {tr("Cadangan Atomik Siap", "Atomic Online Backup Ready")}
                 </p>
               )}
             </div>
@@ -186,10 +212,10 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
           <button
             onClick={handleSwitchCompanyFile}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0 disabled:opacity-50 w-full sm:w-auto"
           >
             <FolderOpen className="w-3.5 h-3.5 text-[#D97706]" />
-            {busy === "switch" ? "Switching..." : "Switch Company File"}
+            {busy === "switch" ? tr("Mengganti...", "Switching...") : tr("Ganti File Perusahaan", "Switch Company File")}
           </button>
         </div>
 
@@ -202,42 +228,49 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       </div>
 
       {/* Backup & Restore Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card flex flex-col justify-between">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card flex flex-col justify-between">
           <div>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#10B981] flex items-center justify-center mb-3">
               <Download className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Create Safe Online Backup</h3>
+            <h3 className="text-sm font-bold text-[#0F172A]">
+              {tr("Buat Cadangan Online Aman", "Create Safe Online Backup")}
+            </h3>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Exports a consistent, uncorrupted <span className="font-financial">.vlb</span>{" "}
-              snapshot using SQLite&apos;s native online backup API — even while transactions are
-              active. Store backups on an external drive or cloud folder.
+              {tr(
+                "Mengekspor snapshot .vlb konsisten menggunakan API cadangan online SQLite — aman dilakukan bahkan saat transaksi sedang aktif.",
+                "Exports a consistent, uncorrupted .vlb snapshot using SQLite's native online backup API — even while transactions are active."
+              )}
             </p>
           </div>
           <button
             onClick={handleBackup}
             disabled={busy !== null}
-            className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold transition-all disabled:opacity-50"
+            className="mt-5 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold transition-all disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
-            {busy === "backup" ? "Creating Snapshot..." : "Backup Database (.vlb)"}
+            {busy === "backup" ? tr("Membuat Snapshot...", "Creating Snapshot...") : tr("Cadangkan Database (.vlb)", "Backup Database (.vlb)")}
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card flex flex-col justify-between">
           <div>
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center mb-3">
               <Upload className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Restore From Backup Snapshot</h3>
+            <h3 className="text-sm font-bold text-[#0F172A]">
+              {tr("Pulihkan dari Snapshot Cadangan", "Restore From Backup Snapshot")}
+            </h3>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Validates the selected SQLite database schema, automatically writes a timestamped
-              pre-restore safety backup of your current ledger, and restores cleanly in-place.
+              {tr(
+                "Memvalidasi skema database SQLite, membuat cadangan pengaman otomatis dari buku besar aktif, lalu memulihkan data secara bersih.",
+                "Validates the selected SQLite database schema, automatically writes a timestamped pre-restore safety backup, and restores cleanly."
+              )}
             </p>
             <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50/70 border border-amber-200/80 px-3 py-2 text-[11px] text-amber-800">
               <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#D97706]" />
-              <span>Admin-only action. All open screens will refresh automatically after restore.</span>
+              <span>{tr("Khusus Admin. Semua halaman akan diperbarui otomatis setelah pemulihan.", "Admin-only action. All open screens will refresh automatically after restore.")}</span>
             </div>
           </div>
           <button
@@ -246,13 +279,13 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
             className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition-all disabled:opacity-50"
           >
             <Upload className="w-4 h-4" />
-            {busy === "restore" ? "Validating & Restoring..." : "Restore Backup (.vlb)"}
+            {busy === "restore" ? tr("Memvalidasi & Memulihkan...", "Validating & Restoring...") : tr("Pulihkan Cadangan (.vlb)", "Restore Backup (.vlb)")}
           </button>
         </div>
       </div>
 
       {/* Sandboxed Local Backup Vault (Mobile & Desktop) */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#0F172A] flex items-center justify-center shrink-0">
@@ -260,10 +293,13 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-[#0F172A]">
-                In-App Backup Vault (Sandbox-Safe)
+                {tr("Brankas Cadangan Dalam Aplikasi (Aman Sandbox)", "In-App Backup Vault (Sandbox-Safe)")}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5 break-all">
-                Works natively on Android, iOS &amp; Desktop without external picker limits.
+                {tr(
+                  "Bekerja langsung di Android, iOS & Desktop tanpa batasan pemilihan file eksternal.",
+                  "Works natively on Android, iOS & Desktop without external picker limits."
+                )}
                 {storageInfo?.backup_dir ? ` Path: ${storageInfo.backup_dir}` : ""}
               </p>
             </div>
@@ -271,16 +307,19 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
           <button
             onClick={handleQuickVaultBackup}
             disabled={busy !== null}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold shrink-0 disabled:opacity-50 w-full sm:w-auto"
           >
             <Download className="w-4 h-4" />
-            {busy === "vault" ? "Saving..." : "Quick Snapshot"}
+            {busy === "vault" ? tr("Menyimpan...", "Saving...") : tr("Snapshot Cepat", "Quick Snapshot")}
           </button>
         </div>
 
         {localBackups.length === 0 ? (
           <p className="text-xs text-slate-400 bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-4 text-center">
-            No snapshots stored in the in-app vault yet. Tap &ldquo;Quick Snapshot&rdquo; to create one.
+            {tr(
+              "Belum ada snapshot tersimpan di brankas aplikasi. Ketuk \"Snapshot Cepat\" untuk membuat satu.",
+              "No snapshots stored in the in-app vault yet. Tap \"Quick Snapshot\" to create one."
+            )}
           </p>
         ) : (
           <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
@@ -294,7 +333,7 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
                     {b.file_name}
                   </p>
                   <p className="text-[11px] font-financial text-slate-500">
-                    {formatBytes(b.size_bytes)} · {b.modified_at ? b.modified_at.slice(0, 19).replace("T", " ") : "Unknown date"}
+                    {formatBytes(b.size_bytes)} · {b.modified_at ? b.modified_at.slice(0, 19).replace("T", " ") : tr("Tanggal tidak diketahui", "Unknown date")}
                   </p>
                 </div>
                 <button
@@ -303,7 +342,7 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
                   className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-amber-50 hover:border-amber-200 disabled:opacity-50 shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-[#D97706]" />
-                  Restore
+                  {tr("Pulihkan", "Restore")}
                 </button>
               </div>
             ))}

@@ -129,7 +129,8 @@ export function FindTransactionsModal({
               </span>
             </div>
 
-            <table className="w-full text-left border-collapse text-xs">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[10px] font-semibold uppercase text-slate-500">
                   <th className="py-2 pr-2">Account</th>
@@ -156,6 +157,7 @@ export function FindTransactionsModal({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         ) : (
           <>
@@ -280,8 +282,8 @@ export function FindTransactionsModal({
             )}
 
             {/* Results Table */}
-            <div className="flex-1 overflow-y-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            <div className="flex-1 overflow-y-auto overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left border-collapse text-xs">
                 <thead className="sticky top-0 bg-white border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="py-2.5 pl-6 pr-2 w-24">Date</th>

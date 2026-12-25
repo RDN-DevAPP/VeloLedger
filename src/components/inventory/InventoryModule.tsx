@@ -126,13 +126,13 @@ export function InventoryModule({
             {lowStockCount > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-[#D97706]">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                {lowStockCount} low stock
+                {lowStockCount} {tr("stok menipis", "low stock")}
               </span>
             )}
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap p-1 rounded-xl bg-slate-200/70 border border-slate-200 self-start">
+        <div className="flex flex-wrap p-1 rounded-xl bg-slate-200/70 border border-slate-200 w-full lg:w-auto max-w-full">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -156,26 +156,26 @@ export function InventoryModule({
 
       {subTab === "items" && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-card">
-            <div className="flex items-center gap-3 flex-1">
-              <div className="relative flex-1 max-w-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-3.5 sm:px-4 py-3 shadow-card">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+              <div className="relative flex-1 w-full sm:max-w-sm">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search item code, name, or description..."
+                  placeholder={tr("Cari kode, nama, atau deskripsi barang...", "Search item code, name, or description...")}
                   className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:border-[#10B981]"
                 />
               </div>
-              <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={showInactive}
                   onChange={(e) => setShowInactive(e.target.checked)}
                   className="accent-[#10B981] rounded"
                 />
-                <span>Show Inactive</span>
+                <span>{tr("Tampilkan Nonaktif", "Show Inactive")}</span>
               </label>
             </div>
 
@@ -184,10 +184,10 @@ export function InventoryModule({
                 setEditingItem(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] shadow-sm w-full sm:w-auto"
             >
               <Plus className="w-4 h-4" />
-              New Item
+              {tr("Barang Baru", "New Item")}
             </button>
           </div>
 
@@ -260,7 +260,7 @@ export function InventoryModule({
                           {item.name}
                         </p>
                         <p className="text-[11px] font-financial text-slate-400 mt-0.5">
-                          Sell: {formatMoney(item.standard_sell_price, currencyCode)}
+                          {tr("Jual", "Sell")}: {formatMoney(item.standard_sell_price, currencyCode)}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
@@ -271,7 +271,7 @@ export function InventoryModule({
                         </p>
                         {item.is_inventoried && (
                           <p className="font-financial text-[10px] text-slate-400 mt-0.5">
-                            Avg {formatMoney(item.average_cost, currencyCode)}
+                            {tr("Rata-rata", "Avg")} {formatMoney(item.average_cost, currencyCode)}
                           </p>
                         )}
                       </div>
@@ -287,13 +287,13 @@ export function InventoryModule({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 pl-5 pr-3 w-28">Code</th>
-                    <th className="py-3 px-3">Item Name</th>
-                    <th className="py-3 px-3 text-right w-28">Qty On Hand</th>
-                    <th className="py-3 px-3 text-right w-36">Avg Cost</th>
-                    <th className="py-3 px-3 text-right w-40">Total Value</th>
-                    <th className="py-3 px-3 text-right w-36">Sell Price</th>
-                    <th className="py-3 pl-3 pr-5 text-right w-32">Actions</th>
+                    <th className="py-3 pl-5 pr-3 w-28">{tr("Kode", "Code")}</th>
+                    <th className="py-3 px-3">{tr("Nama Barang", "Item Name")}</th>
+                    <th className="py-3 px-3 text-right w-28">{tr("Stok", "Qty On Hand")}</th>
+                    <th className="py-3 px-3 text-right w-36">{tr("HPP Rata-Rata", "Avg Cost")}</th>
+                    <th className="py-3 px-3 text-right w-40">{tr("Total Nilai", "Total Value")}</th>
+                    <th className="py-3 px-3 text-right w-36">{tr("Harga Jual", "Sell Price")}</th>
+                    <th className="py-3 pl-3 pr-5 text-right w-32">{tr("Aksi", "Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">

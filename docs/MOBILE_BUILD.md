@@ -1,4 +1,4 @@
-# VeloLedger v1.1.0 — Panduan Build Desktop, Android & iOS
+# VeloLedger v1.1.1 — Panduan Build Desktop, Android & iOS
 
 Panduan lengkap untuk menjalankan dan membangun **VeloLedger** (`com.veloledger.app` · © 2026 RDN-devApp) pada **Windows Desktop**, **Android (`.apk`/`.aab`)**, dan **iOS (`.ipa`)**.
 
@@ -22,8 +22,8 @@ Hasil build akan tersedia di:
 ## 2. Android (`.apk` / `.aab`)
 
 ### Cara Paling Cepat: Unduh Langsung dari GitHub Releases (Tanpa Login)
-- **Android (`.apk` signed `arm64-v8a`):** https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_android-arm64.apk
-- **iOS (`.ipa` unsigned `arm64` untuk Sideloadly / AltStore / TrollStore):** https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.0/VeloLedger_1.1.0_ios-arm64-unsigned.ipa
+- **Android (`.apk` signed `arm64-v8a`):** https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_android-arm64.apk
+- **iOS (`.ipa` unsigned `arm64` untuk Sideloadly / AltStore / TrollStore):** https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.1.1/VeloLedger_1.1.1_ios-arm64-unsigned.ipa
 
 Seluruh file rilis di atas otomatis dibangun dan dipublikasikan oleh workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) setiap kali tag versi baru (`v*`) di-push ke GitHub.
 

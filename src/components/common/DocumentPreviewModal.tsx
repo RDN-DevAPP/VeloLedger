@@ -231,7 +231,8 @@ export function DocumentPreviewModal({
               </div>
 
               {/* Lines Table */}
-              <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto -mx-2 px-2">
+              <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     <th className="py-2 pr-2">{layout === "Item" ? "Item" : "Account"}</th>
@@ -297,6 +298,7 @@ export function DocumentPreviewModal({
                       ))}
                 </tbody>
               </table>
+              </div>
 
               {/* Totals Box */}
               <div className="flex flex-col sm:flex-row justify-between gap-4 pt-4 border-t border-slate-200">
@@ -378,7 +380,8 @@ export function DocumentPreviewModal({
                 </span>
               </div>
 
-              <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto -mx-2 px-2">
+              <table className="w-full min-w-[460px] text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[10px] font-semibold uppercase text-slate-500">
                     <th className="py-2.5 pl-3 pr-2">Account</th>
@@ -420,6 +423,7 @@ export function DocumentPreviewModal({
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </div>
           )}
         </div>

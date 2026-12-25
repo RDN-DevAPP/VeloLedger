@@ -60,7 +60,7 @@ export function PurchasesRegisterPanel({
       const detail = await api.getPurchaseDetail(id);
       onPreview(detail, view);
     } catch (err) {
-      onNotify("error", "Failed to Load Document", extractErrorMessage(err));
+      onNotify("error", tr("Gagal Memuat Dokumen", "Failed to Load Document"), extractErrorMessage(err));
     }
   };
 
@@ -71,23 +71,36 @@ export function PurchasesRegisterPanel({
       await onRefresh();
       onNotify(
         "success",
-        "Converted to Purchase Bill",
-        `${purchase.bill_no} converted to ${converted.purchase.bill_no} and posted to AP & Inventory.`
+        tr("Dikonversi ke Tagihan Pembelian", "Converted to Purchase Bill"),
+        tr(
+          `${purchase.bill_no} dikonversi menjadi ${converted.purchase.bill_no} dan diposting ke Utang & Persediaan.`,
+          `${purchase.bill_no} converted to ${converted.purchase.bill_no} and posted to AP & Inventory.`
+        )
       );
     } catch (err) {
-      onNotify("error", "Conversion Failed", extractErrorMessage(err));
+      onNotify("error", tr("Konversi Gagal", "Conversion Failed"), extractErrorMessage(err));
     } finally {
       setConvertingId(null);
     }
   };
 
+  const statusLabel = (st: string) => {
+    switch (st) {
+      case "Paid": return tr("Lunas", "Paid");
+      case "Closed": return tr("Selesai", "Closed");
+      case "Open": return tr("Terbuka", "Open");
+      case "Void": return tr("Dibatalkan", "Void");
+      default: return st;
+    }
+  };
+
   const tabs: { id: RegTab; label: string }[] = [
-    { id: "all", label: "All Purchases" },
-    { id: "quotes", label: "Quotes" },
-    { id: "orders", label: "Orders" },
-    { id: "open", label: "Open Bills" },
-    { id: "returns", label: "Returns & Debits" },
-    { id: "closed", label: "Closed Bills" },
+    { id: "all", label: tr("Semua Pembelian", "All Purchases") },
+    { id: "quotes", label: tr("Penawaran", "Quotes") },
+    { id: "orders", label: tr("Pesanan", "Orders") },
+    { id: "open", label: tr("Tagihan Terbuka", "Open Bills") },
+    { id: "returns", label: tr("Retur & Debit", "Returns & Debits") },
+    { id: "closed", label: tr("Tagihan Lunas", "Closed Bills") },
   ];
 
   return (
@@ -115,7 +128,7 @@ export function PurchasesRegisterPanel({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search bill no, supplier, or memo..."
+            placeholder={tr("Cari no. tagihan, pemasok, atau memo...", "Search bill no, supplier, or memo...")}
             className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:border-[#10B981]"
           />
         </div>
@@ -164,7 +177,7 @@ export function PurchasesRegisterPanel({
                               : "bg-amber-50 text-[#D97706]"
                         }`}
                       >
-                        {p.status}
+                        {statusLabel(p.status)}
                       </span>
                     </div>
                     <p className="text-xs font-bold text-[#0F172A] mt-1 truncate">{p.card_name}</p>
@@ -176,7 +189,7 @@ export function PurchasesRegisterPanel({
                     </p>
                     {balanceDue > 0 && (
                       <p className="font-financial text-[10px] font-semibold text-[#D97706] mt-0.5">
-                        Due {formatMoney(balanceDue, currencyCode)}
+                        {tr("Sisa", "Due")} {formatMoney(balanceDue, currencyCode)}
                       </p>
                     )}
                   </div>
@@ -184,7 +197,7 @@ export function PurchasesRegisterPanel({
                 {((p.doc_type === "Quote" || p.doc_type === "Order") ||
                   (p.doc_type === "Bill" && p.status === "Open")) && (
                   <div
-                    className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2"
+                    className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     {(p.doc_type === "Quote" || p.doc_type === "Order") && (
@@ -194,7 +207,7 @@ export function PurchasesRegisterPanel({
                         className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold disabled:opacity-50"
                       >
                         <ArrowRightCircle className="w-3.5 h-3.5 text-[#10B981]" />
-                        Convert to Bill
+                        {tr("Ubah ke Tagihan", "Convert to Bill")}
                       </button>
                     )}
                     {p.doc_type === "Bill" && p.status === "Open" && (
@@ -203,7 +216,7 @@ export function PurchasesRegisterPanel({
                         className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-50 text-[#D97706] border border-amber-200 text-[11px] font-semibold"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
-                        Pay Bill
+                        {tr("Bayar Tagihan", "Pay Bill")}
                       </button>
                     )}
                   </div>
@@ -219,14 +232,14 @@ export function PurchasesRegisterPanel({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="py-3 pl-5 pr-2 w-24">Date</th>
-                <th className="py-3 px-2 w-32">Doc No</th>
-                <th className="py-3 px-2 w-24">Type</th>
-                <th className="py-3 px-2">Supplier</th>
-                <th className="py-3 px-2 text-right w-36">Total</th>
-                <th className="py-3 px-2 text-right w-36">Balance Due</th>
-                <th className="py-3 px-2 w-20">Status</th>
-                <th className="py-3 pl-2 pr-5 text-right w-44">Actions</th>
+                <th className="py-3 pl-5 pr-2 w-24">{tr("Tanggal", "Date")}</th>
+                <th className="py-3 px-2 w-32">{tr("No. Dok", "Doc No")}</th>
+                <th className="py-3 px-2 w-24">{tr("Tipe", "Type")}</th>
+                <th className="py-3 px-2">{tr("Pemasok", "Supplier")}</th>
+                <th className="py-3 px-2 text-right w-36">{tr("Total", "Total")}</th>
+                <th className="py-3 px-2 text-right w-36">{tr("Sisa Tagihan", "Balance Due")}</th>
+                <th className="py-3 px-2 w-20">{tr("Status", "Status")}</th>
+                <th className="py-3 pl-2 pr-5 text-right w-44">{tr("Aksi", "Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

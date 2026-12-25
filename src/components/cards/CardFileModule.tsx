@@ -152,19 +152,19 @@ export function CardFileModule({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by code, name, NPWP, email, or phone..."
+            placeholder={tr("Cari kode, nama, NPWP, email, atau telepon...", "Search by code, name, NPWP, email, or phone...")}
             className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#10B981]"
           />
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer shrink-0">
           <input
             type="checkbox"
             checked={showInactive}
             onChange={(e) => setShowInactive(e.target.checked)}
             className="accent-[#10B981] rounded"
           />
-          <span>Show Inactive</span>
+          <span>{tr("Tampilkan Nonaktif", "Show Inactive")}</span>
         </label>
       </div>
 
@@ -221,12 +221,12 @@ export function CardFileModule({
                         TYPE_STYLES[card.card_type]
                       }`}
                     >
-                      {card.card_type}
+                      {cardTypeLabel(card.card_type)}
                     </span>
                   </div>
                   <p className="text-sm font-bold text-[#0F172A] mt-1 truncate">{card.name}</p>
                   <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                    {[card.phone, card.email].filter(Boolean).join(" · ") || "No contact info"}
+                    {[card.phone, card.email].filter(Boolean).join(" · ") || tr("Belum ada info kontak", "No contact info")}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
@@ -234,7 +234,7 @@ export function CardFileModule({
                     {formatMoney(card.credit_limit, currencyCode)}
                   </p>
                   <p className="font-financial text-[10px] text-slate-400 mt-0.5">
-                    Terms: {card.payment_terms_days}d
+                    {tr("Termin", "Terms")}: {card.payment_terms_days}h
                   </p>
                 </div>
               </div>
@@ -249,13 +249,13 @@ export function CardFileModule({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="py-3 pl-5 pr-3 w-32">Code</th>
-                <th className="py-3 px-3">Name & Contact</th>
-                <th className="py-3 px-3 w-28">Type</th>
+                <th className="py-3 pl-5 pr-3 w-32">{tr("Kode", "Code")}</th>
+                <th className="py-3 px-3">{tr("Nama & Kontak", "Name & Contact")}</th>
+                <th className="py-3 px-3 w-28">{tr("Tipe", "Type")}</th>
                 <th className="py-3 px-3 w-44">NPWP</th>
-                <th className="py-3 px-3 text-right w-40">Credit Limit</th>
-                <th className="py-3 px-3 w-24">Terms</th>
-                <th className="py-3 pl-3 pr-5 text-right w-36">Actions</th>
+                <th className="py-3 px-3 text-right w-40">{tr("Batas Kredit", "Credit Limit")}</th>
+                <th className="py-3 px-3 w-24">{tr("Termin", "Terms")}</th>
+                <th className="py-3 pl-3 pr-5 text-right w-36">{tr("Aksi", "Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">

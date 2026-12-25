@@ -77,15 +77,15 @@ export function PurchasesModule({
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="bento-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+      <div className="bento-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">
             {t("purchases.title")}
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">{guidedSubtitle[subTab]}</p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 self-start">
+        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F8FAFC] border border-slate-200/80 w-full lg:w-auto max-w-full">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -121,10 +121,11 @@ export function PurchasesModule({
             await onRefresh();
             onNotify(
               "success",
-              `${detail.purchase.doc_type} Recorded`,
-              `${detail.purchase.bill_no} saved${
-                detail.purchase.journal_entry_id ? " and posted to AP & Inventory." : "."
-              }`
+              tr(`${detail.purchase.doc_type} Tercatat`, `${detail.purchase.doc_type} Recorded`),
+              tr(
+                `${detail.purchase.bill_no} tersimpan${detail.purchase.journal_entry_id ? " dan diposting ke Utang & Persediaan." : "."}`,
+                `${detail.purchase.bill_no} saved${detail.purchase.journal_entry_id ? " and posted to AP & Inventory." : "."}`
+              )
             );
           }}
           onNotify={onNotify}
