@@ -5,13 +5,16 @@
 <h1 align="center">VeloLedger v1.0.0</h1>
 
 <p align="center">
-  <strong>Aplikasi Akuntansi Desktop Offline-First Berbasis Rust, Tauri v2 & SQLite</strong><br/>
-  Cepat, aman, presisi akuntansi penuh (<em>zero floating-point</em>), dan tersedia untuk <strong>Windows, macOS, serta Linux</strong>.
+  <strong>Aplikasi Akuntansi Offline-First Berbasis Rust, Tauri v2 & SQLite</strong><br/>
+  Cepat, aman, presisi akuntansi penuh (<em>zero floating-point</em>), dan tersedia untuk <strong>Windows, macOS, Linux, Android & iOS</strong>.
 </p>
 
 <p align="center">
+  <a href="https://github.com/RDN-DevAPP/VeloLedger/actions/runs/51741170368">
+    <img src="https://img.shields.io/badge/Unduh_Android-.apk_(arm64)-10B981?style=for-the-badge&logo=android" alt="Download Android APK" />
+  </a>
   <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe">
-    <img src="https://img.shields.io/badge/Unduh_Windows-.exe_(NSIS)-10B981?style=for-the-badge&logo=windows" alt="Download Windows" />
+    <img src="https://img.shields.io/badge/Unduh_Windows-.exe_(NSIS)-059669?style=for-the-badge&logo=windows" alt="Download Windows" />
   </a>
   <a href="https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg">
     <img src="https://img.shields.io/badge/Unduh_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple" alt="Download macOS Apple Silicon" />
@@ -29,12 +32,14 @@
 
 ---
 
-## Unduh Langsung Installer VeloLedger v1.0.0 (Semua OS)
+## Unduh Langsung Installer VeloLedger v1.0.0 (Desktop & Mobile)
 
-Klik langsung file installer sesuai sistem operasi Anda di bawah ini (seluruh file rilis juga tersedia di **[GitHub Releases v1.0.0](https://github.com/RDN-DevAPP/VeloLedger/releases/tag/v1.0.0)**):
+Klik langsung file installer sesuai sistem operasi Anda di bawah ini (seluruh file rilis tersedia di **[GitHub Releases v1.0.0](https://github.com/RDN-DevAPP/VeloLedger/releases/tag/v1.0.0)**, dan build APK terbaru otomatis tersedia di **[GitHub Actions Artifacts](https://github.com/RDN-DevAPP/VeloLedger/actions)**):
 
 | Sistem Operasi | Arsitektur | File Installer (Klik untuk Unduh Langsung) | Panduan Instalasi |
 | :--- | :--- | :--- | :--- |
+| **Android** (HP / Tablet) | `arm64-v8a` | [**`VeloLedger_1.0.0_android-arm64.apk`**](https://github.com/RDN-DevAPP/VeloLedger/actions/runs/51741170368) *(6.33 MB — artifact siap install)* | [Cara Instal Android](#android-hp--tablet--apk) |
+| **iOS** (iPhone / iPad) | `arm64` | Build via Xcode di macOS (`.ipa`) | [Cara Instal iOS](#ios-iphone--ipad--macos-xcode) |
 | **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.0.0_x64-setup.exe`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64-setup.exe) *(NSIS — Direkomendasikan)* | [Cara Instal Windows](#windows-10--11--64-bit) |
 | **Windows 10 / 11** | x64 (64-bit) | [**`VeloLedger_1.0.0_x64_en-US.msi`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_x64_en-US.msi) *(MSI — Kantor/IT)* | [Cara Instal Windows](#windows-10--11--64-bit) |
 | **macOS** (M1/M2/M3/M4) | Apple Silicon (`aarch64`) | [**`VeloLedger_1.0.0_aarch64.dmg`**](https://github.com/RDN-DevAPP/VeloLedger/releases/download/v1.0.0/VeloLedger_1.0.0_aarch64.dmg) | [Cara Instal macOS](#macos-apple-silicon--intel) |
@@ -52,6 +57,8 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini (seluruh fi
 - [Unduh Langsung Installer VeloLedger v1.0.0 (Semua OS)](#unduh-langsung-installer-veloledger-v100-semua-os)
 - [Fitur Utama](#fitur-utama)
 - [Panduan Instalasi per Sistem Operasi](#panduan-instalasi-per-sistem-operasi)
+  - [Android (HP / Tablet — `.apk`)](#android-hp--tablet--apk)
+  - [iOS (iPhone / iPad — macOS Xcode)](#ios-iphone--ipad--macos-xcode)
   - [Windows (10 / 11 — 64-bit)](#windows-10--11--64-bit)
   - [macOS (Apple Silicon & Intel)](#macos-apple-silicon--intel)
   - [Linux (Ubuntu/Debian, Fedora/RHEL, AppImage)](#linux-ubuntudebian-fedorarhel-appimage)
@@ -75,6 +82,42 @@ Klik langsung file installer sesuai sistem operasi Anda di bawah ini (seluruh fi
 ---
 
 ## Panduan Instalasi per Sistem Operasi
+
+### Android (HP / Tablet — `.apk`)
+
+**Persyaratan:** Android 8.0 (Oreo) atau lebih baru, arsitektur `arm64-v8a` (hampir semua HP Android modern).
+
+1. Unduh file APK **siap install (sudah ditandatangani & di-align)**:
+   - Buka **[GitHub Actions → Build VeloLedger Mobile](https://github.com/RDN-DevAPP/VeloLedger/actions)** → pilih run hijau terbaru → bagian **Artifacts** → unduh **`VeloLedger-Android-APK`**, lalu ekstrak file `.zip` untuk mendapatkan **`VeloLedger_1.0.0_android-arm64.apk`**.
+   - *(Pada rilis bertag `v*`, APK juga otomatis dilampirkan di **[GitHub Releases](https://github.com/RDN-DevAPP/VeloLedger/releases)**).*
+2. Salin atau buka file **`VeloLedger_1.0.0_android-arm64.apk`** langsung di HP Android Anda.
+3. Jika muncul peringatan **"Untuk keamanan Anda, ponsel tidak diizinkan menginstal aplikasi tidak dikenal"**:
+   - Ketuk **Setelan / Settings**.
+   - Aktifkan **Izinkan dari sumber ini / Allow from this source** untuk aplikasi File Manager atau Browser yang Anda gunakan.
+4. Kembali, ketuk **Instal / Install**, dan jika muncul peringatan **Google Play Protect** (*aplikasi belum dikenal*), pilih **Detail lainnya → Tetap instal / Install anyway**.
+5. Buka **VeloLedger** dari layar utama. Antarmuka otomatis menggunakan **Navigasi Bawah 5 Tab** (`Home`, `Transaksi`, `+`, `Laporan`, `Menu`) dengan dukungan *safe-area* layar berponi dan *dark mode*.
+
+> **Tips Backup & Ekspor di Android:** Gunakan menu **Pengaturan → Backup & Restore → Quick Snapshot** (*In-App Backup Vault*) untuk menyimpan cadangan `.vlb` aman di dalam sandbox aplikasi. Ekspor CSV otomatis memunculkan menu **Share Sheet** Android (WhatsApp, Google Drive, Email, dll.).
+
+---
+
+### iOS (iPhone / iPad — macOS Xcode)
+
+**Persyaratan:** iOS 14+ (untuk instalasi langsung di iPhone diperlukan macOS dengan Xcode & akun Apple Developer).
+
+1. Di komputer **macOS**, pasang prasyarat Xcode, CocoaPods, dan target Rust iOS:
+   ```bash
+   rustup target add aarch64-apple-ios x86_64-apple-ios aarch64-apple-ios-sim
+   ```
+2. Inisialisasi dan build proyek iOS:
+   ```bash
+   npm ci
+   npm run ios:init
+   npm run ios:build
+   ```
+3. Panduan lengkap signing & distribusi TestFlight/App Store tersedia di **[`docs/MOBILE_BUILD.md`](docs/MOBILE_BUILD.md)**.
+
+---
 
 ### Windows (10 / 11 — 64-bit)
 
@@ -153,9 +196,11 @@ VeloLedger menyimpan seluruh data pembukuan 100% lokal di komputer Anda dalam sa
 
 | Sistem Operasi | Lokasi Database (`veloledger.sqlite`) |
 | :--- | :--- |
-| **Windows** | `%APPDATA%\com.rdndevapp.veloledger\veloledger.sqlite` |
-| **macOS** | `~/Library/Application Support/com.rdndevapp.veloledger/veloledger.sqlite` |
-| **Linux** | `~/.local/share/com.rdndevapp.veloledger/veloledger.sqlite` |
+| **Windows** | `%APPDATA%\com.veloledger.app\veloledger.sqlite` |
+| **macOS** | `~/Library/Application Support/com.veloledger.app/veloledger.sqlite` |
+| **Linux** | `~/.local/share/com.veloledger.app/veloledger.sqlite` |
+| **Android** | `/data/user/0/com.veloledger.app/files/veloledger.sqlite` *(sandbox aplikasi)* |
+| **iOS** | `<App Sandbox>/Library/Application Support/com.veloledger.app/veloledger.sqlite` |
 
 > **Rekomendasi Backup:** Lakukan pencadangan berkala langsung dari dalam aplikasi melalui menu **Pengaturan → Backup & Restore** untuk menghasilkan arsip terverifikasi `.vlb` (bisa dipindahkan antar-komputer Windows, macOS, maupun Linux!).
 
@@ -178,6 +223,7 @@ VeloLedger menyimpan seluruh data pembukuan 100% lokal di komputer Anda dalam sa
 
 ## Dokumentasi Lengkap
 
+- **Panduan Build & Instalasi Mobile (Android & iOS):** [`docs/MOBILE_BUILD.md`](docs/MOBILE_BUILD.md)
 - **Panduan Instalasi & Troubleshooting Semua OS:** [`docs/PANDUAN_INSTALASI_SEMUA_OS.md`](docs/PANDUAN_INSTALASI_SEMUA_OS.md)
 - **Buku Panduan Pengguna Lengkap (PDF):** [`docs/PANDUAN_PENGGUNA_VELOLEDGER.pdf`](docs/PANDUAN_PENGGUNA_VELOLEDGER.pdf)
 - **Buku Panduan Pengguna Lengkap (Markdown):** [`docs/PANDUAN_PENGGUNA_VELOLEDGER.md`](docs/PANDUAN_PENGGUNA_VELOLEDGER.md)
