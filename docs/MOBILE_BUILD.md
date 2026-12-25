@@ -21,7 +21,15 @@ Hasil build akan tersedia di:
 
 ## 2. Android (`.apk` / `.aab`)
 
-### Prasyarat
+### Cara Paling Cepat: Download `.apk` Otomatis dari GitHub Actions
+Workflow [`.github/workflows/mobile-build.yml`](../.github/workflows/mobile-build.yml) otomatis membangun file **`.apk` Android (`arm64-v8a`, sudah di-sign & siap langsung di-install)** setiap kali ada push ke `main` atau tag `v*`:
+1. Buka repositori GitHub → tab **Actions** → pilih run terbaru **Build VeloLedger Mobile (Android APK & iOS Check)**.
+2. Pada bagian **Artifacts**, klik **VeloLedger-Android-APK** untuk mengunduh ZIP berisi `VeloLedger_1.0.0_android-arm64.apk`.
+3. Ekstrak `.zip`, kirim `.apk` ke HP Android, lalu install (izinkan **Install unknown apps** jika diminta).
+
+*(Opsional: Untuk rilis Google Play / update jangka panjang dengan key tetap, tambahkan GitHub Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, dan `ANDROID_KEY_PASSWORD`.)*
+
+### Build Lokal (Prasyarat)
 1. **Java JDK 17/21** (sudah terpasang di `C:\Program Files\Java\jdk-21`)
 2. **Android Studio** (atau Android SDK Command-Line Tools) beserta:
    - Android SDK Platform (API 34 atau terbaru)
