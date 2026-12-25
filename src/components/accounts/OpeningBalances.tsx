@@ -121,8 +121,8 @@ export function OpeningBalances({
           </div>
 
           {/* Equation Breakdown + Save */}
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="grid grid-cols-3 gap-3 bg-[#F8FAFC] border border-slate-200/80 rounded-xl px-4 py-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 w-full lg:w-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 bg-[#F8FAFC] border border-slate-200/80 rounded-xl px-4 py-2.5">
               <div>
                 <span className="text-[10px] font-semibold uppercase text-slate-400 block">
                   Assets

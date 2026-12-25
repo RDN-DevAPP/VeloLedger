@@ -270,6 +270,7 @@ export function CardModal({
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={365}
                   value={paymentTermsDays}

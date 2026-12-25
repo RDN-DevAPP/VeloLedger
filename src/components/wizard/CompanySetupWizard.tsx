@@ -321,6 +321,7 @@ export function CompanySetupWizard({ onComplete }: CompanySetupWizardProps) {
                     </label>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1990}
                       max={2100}
                       value={form.fiscal_year}

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Database, Download, Upload, FolderOpen, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { Database, Download, Upload, FolderOpen, ShieldAlert, CheckCircle2, Smartphone, RotateCcw } from "lucide-react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, extractErrorMessage } from "../../lib/api";
 import { todayIsoDate } from "../../lib/currency";
-import type { DatabaseInfo } from "../../types/accounting";
+import type { DatabaseInfo, LocalBackupFile, PlatformStorageInfo } from "../../types/accounting";
 
 interface BackupRestorePanelProps {
   onDatabaseReloaded: () => Promise<void>;
@@ -18,13 +18,21 @@ function formatBytes(bytes: number): string {
 
 export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupRestorePanelProps) {
   const [info, setInfo] = useState<DatabaseInfo | null>(null);
-  const [busy, setBusy] = useState<"backup" | "restore" | "switch" | null>(null);
+  const [storageInfo, setStorageInfo] = useState<PlatformStorageInfo | null>(null);
+  const [localBackups, setLocalBackups] = useState<LocalBackupFile[]>([]);
+  const [busy, setBusy] = useState<"backup" | "vault" | "restore" | "switch" | null>(null);
   const [lastBackupMsg, setLastBackupMsg] = useState<string | null>(null);
 
   const loadInfo = useCallback(async () => {
     try {
-      const res = await api.getDatabaseInfo();
-      setInfo(res);
+      const [dbInfo, platInfo, backups] = await Promise.all([
+        api.getDatabaseInfo(),
+        api.getPlatformStorageInfo().catch(() => null),
+        api.listLocalBackups().catch(() => [] as LocalBackupFile[]),
+      ]);
+      setInfo(dbInfo);
+      setStorageInfo(platInfo);
+      setLocalBackups(backups);
     } catch {
       // ignore
     }
@@ -34,7 +42,31 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
     loadInfo();
   }, [loadInfo]);
 
+  const handleQuickVaultBackup = async () => {
+    try {
+      setBusy("vault");
+      const res = await api.backupDatabase(null);
+      await loadInfo();
+      setLastBackupMsg(
+        `Vault snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
+      );
+      onNotify(
+        "success",
+        "Backup Saved to App Vault",
+        `Saved ${formatBytes(res.size_bytes)} snapshot inside sandboxed app storage.`
+      );
+    } catch (err) {
+      onNotify("error", "Vault Backup Failed", extractErrorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const handleBackup = async () => {
+    if (storageInfo?.is_mobile) {
+      await handleQuickVaultBackup();
+      return;
+    }
     try {
       const defaultName = `VeloLedger_Backup_${todayIsoDate()}.vlb`;
       const destPath = await save({
@@ -47,7 +79,10 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       if (!destPath) return;
 
       setBusy("backup");
-      const res = await api.backupDatabase(destPath);
+      const res = await api.backupDatabase(
+        destPath.toLowerCase().startsWith("content://") ? null : destPath
+      );
+      await loadInfo();
       setLastBackupMsg(
         `Snapshot saved (${formatBytes(res.size_bytes)}) to ${res.file_path}`
       );
@@ -63,24 +98,15 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
     }
   };
 
-  const handleRestore = async () => {
+  const restoreFromPath = async (selectedPath: string) => {
+    const confirmed = window.confirm(
+      `Restore database from:\n${selectedPath}\n\nVeloLedger will automatically create a pre-restore safety backup of your current ledger first, validate the selected file's schema, and replace the active ledger. Continue?`
+    );
+    if (!confirmed) return;
+
+    setBusy("restore");
     try {
-      const selected = await open({
-        title: "Select VeloLedger Backup File to Restore",
-        multiple: false,
-        filters: [
-          { name: "VeloLedger Backup", extensions: ["vlb", "veloledger", "sqlite", "db"] },
-        ],
-      });
-      if (!selected || typeof selected !== "string") return;
-
-      const confirmed = window.confirm(
-        `Restore database from:\n${selected}\n\nVeloLedger will automatically create a pre-restore safety backup of your current ledger first, validate the selected file's schema, and replace the active ledger. Continue?`
-      );
-      if (!confirmed) return;
-
-      setBusy("restore");
-      const res = await api.restoreDatabase(selected);
+      const res = await api.restoreDatabase(selectedPath);
       await loadInfo();
       await onDatabaseReloaded();
       onNotify(
@@ -94,6 +120,22 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
       onNotify("error", "Restore Failed", extractErrorMessage(err));
     } finally {
       setBusy(null);
+    }
+  };
+
+  const handleRestore = async () => {
+    try {
+      const selected = await open({
+        title: "Select VeloLedger Backup File to Restore",
+        multiple: false,
+        filters: [
+          { name: "VeloLedger Backup", extensions: ["vlb", "veloledger", "sqlite", "db"] },
+        ],
+      });
+      if (!selected || typeof selected !== "string") return;
+      await restoreFromPath(selected);
+    } catch (err) {
+      onNotify("error", "Restore Failed", extractErrorMessage(err));
     }
   };
 
@@ -201,12 +243,72 @@ export function BackupRestorePanel({ onDatabaseReloaded, onNotify }: BackupResto
           <button
             onClick={handleRestore}
             disabled={busy !== null}
-            className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition-all disabled:opacity-50"
+            className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition-all disabled:opacity-50"
           >
             <Upload className="w-4 h-4" />
             {busy === "restore" ? "Validating & Restoring..." : "Restore Backup (.vlb)"}
           </button>
         </div>
+      </div>
+
+      {/* Sandboxed Local Backup Vault (Mobile & Desktop) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#0F172A] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4 text-[#10B981]" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                In-App Backup Vault (Sandbox-Safe)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5 break-all">
+                Works natively on Android, iOS &amp; Desktop without external picker limits.
+                {storageInfo?.backup_dir ? ` Path: ${storageInfo.backup_dir}` : ""}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleQuickVaultBackup}
+            disabled={busy !== null}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" />
+            {busy === "vault" ? "Saving..." : "Quick Snapshot"}
+          </button>
+        </div>
+
+        {localBackups.length === 0 ? (
+          <p className="text-xs text-slate-400 bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-4 text-center">
+            No snapshots stored in the in-app vault yet. Tap &ldquo;Quick Snapshot&rdquo; to create one.
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+            {localBackups.slice(0, 8).map((b) => (
+              <div
+                key={b.file_path}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-white hover:bg-[#F8FAFC]"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-financial font-bold text-[#0F172A] truncate">
+                    {b.file_name}
+                  </p>
+                  <p className="text-[11px] font-financial text-slate-500">
+                    {formatBytes(b.size_bytes)} · {b.modified_at ? b.modified_at.slice(0, 19).replace("T", " ") : "Unknown date"}
+                  </p>
+                </div>
+                <button
+                  onClick={() => restoreFromPath(b.file_path)}
+                  disabled={busy !== null}
+                  className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#0F172A] hover:bg-amber-50 hover:border-amber-200 disabled:opacity-50 shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#D97706]" />
+                  Restore
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

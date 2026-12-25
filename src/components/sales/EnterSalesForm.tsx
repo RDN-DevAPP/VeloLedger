@@ -413,7 +413,146 @@ export function EnterSalesForm({
           </button>
         </div>
 
-        <div className="overflow-x-auto overflow-y-visible">
+        {/* Mobile Repeatable Line Cards */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {lines.map((line, idx) => {
+            const qty = Number.parseFloat(line.quantity) || 0;
+            const discBps = parsePercentToBps(line.discountText);
+            const tc = taxCodes.find((t) => t.id === line.taxCodeId);
+            const calc = calcDiscountedLine(
+              qty,
+              line.unitPrice,
+              discBps,
+              tc?.rate_bps ?? 0,
+              isTaxInclusive
+            );
+            return (
+              <div key={`m-${line.key}`} className="p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Line #{idx + 1}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-financial text-xs font-bold text-[#10B981]">
+                      {formatMoney(calc.gross, selectedCurrency)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={lines.length <= 1}
+                      onClick={() => setLines((prev) => prev.filter((x) => x.key !== line.key))}
+                      className="p-2 rounded-lg text-slate-400 hover:text-rose-600 disabled:opacity-30"
+                      aria-label="Remove line"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                {layout === "Item" ? (
+                  <select
+                    value={line.itemId ?? ""}
+                    onChange={(e) => {
+                      const nextId = e.target.value
+                        ? Number.parseInt(e.target.value, 10)
+                        : null;
+                      const it = sellableItems.find((i) => i.id === nextId);
+                      updateLine(line.key, {
+                        itemId: nextId,
+                        description: it ? it.name : line.description,
+                        unitPrice: it ? it.standard_sell_price : line.unitPrice,
+                        taxCodeId: it ? it.tax_code_sell_id : line.taxCodeId,
+                      });
+                    }}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-200 text-xs font-financial bg-white"
+                  >
+                    <option value="">Select Item...</option>
+                    {sellableItems.map((it) => (
+                      <option key={it.id} value={it.id}>
+                        {it.item_code} — {it.name} ({formatQty(it.quantity_on_hand)} {it.unit})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <SearchableAccountSelect
+                    accounts={incomeAccounts}
+                    value={line.accountId}
+                    onChange={(id) => updateLine(line.key, { accountId: id })}
+                    placeholder="Income account..."
+                  />
+                )}
+                <input
+                  type="text"
+                  value={line.description}
+                  onChange={(e) => updateLine(line.key, { description: e.target.value })}
+                  placeholder="Line description..."
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Qty
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      value={line.quantity}
+                      onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
+                      className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-right font-financial text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Unit Price
+                    </label>
+                    <CurrencyInput
+                      valueMinor={line.unitPrice}
+                      currencyCode={selectedCurrency}
+                      onChangeMinor={(v) => updateLine(line.key, { unitPrice: Math.max(0, v) })}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Disc %
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={line.discountText}
+                      onChange={(e) => updateLine(line.key, { discountText: e.target.value })}
+                      className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-right font-financial text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Tax
+                    </label>
+                    <select
+                      value={line.taxCodeId ?? ""}
+                      onChange={(e) =>
+                        updateLine(line.key, {
+                          taxCodeId: e.target.value ? Number.parseInt(e.target.value, 10) : null,
+                        })
+                      }
+                      className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-financial bg-white"
+                    >
+                      <option value="">NT (0%)</option>
+                      {taxCodes.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.code} ({formatBpsAsPercent(t.rate_bps)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto overflow-y-visible">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -552,29 +691,29 @@ export function EnterSalesForm({
       </div>
 
       {/* Sticky Grand Total Footer */}
-      <div className="sticky bottom-0 z-20 px-6 py-4 bg-white border border-slate-200/80 rounded-2xl shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-6">
-          <div className="text-right">
+      <div className="sticky sticky-footer-mobile z-20 px-4 sm:px-6 py-3 sm:py-4 bg-white border border-slate-200/80 rounded-2xl shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-4 sm:gap-6">
+          <div className="text-left sm:text-right">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
               Subtotal
             </span>
-            <span className="font-financial text-sm font-semibold text-slate-700">
+            <span className="font-financial text-xs sm:text-sm font-semibold text-slate-700">
               {formatMoney(totals.subtotal, selectedCurrency)}
             </span>
           </div>
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
               PPN Keluaran
             </span>
-            <span className="font-financial text-sm font-semibold text-[#D97706]">
+            <span className="font-financial text-xs sm:text-sm font-semibold text-[#D97706]">
               {formatMoney(totals.taxTotal, selectedCurrency)}
             </span>
           </div>
-          <div className="pl-5 border-l border-slate-200 text-right">
+          <div className="sm:pl-5 sm:border-l border-slate-200 text-right">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
               Grand Total
             </span>
-            <span className="font-financial text-base font-bold text-[#10B981]">
+            <span className="font-financial text-sm sm:text-base font-bold text-[#10B981]">
               {formatMoney(totals.grandTotal, selectedCurrency)}
             </span>
           </div>
@@ -583,7 +722,7 @@ export function EnterSalesForm({
         <button
           type="submit"
           disabled={saving || totals.grandTotal <= 0}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 transition-all shadow-sm"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 transition-all shadow-sm"
         >
           <Save className="w-4 h-4" />
           {saving

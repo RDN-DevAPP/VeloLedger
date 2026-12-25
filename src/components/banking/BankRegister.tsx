@@ -152,8 +152,63 @@ export function BankRegister({
         </div>
       )}
 
-      {/* Ledger Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {register && (
+          <div className="rounded-xl bg-slate-100/80 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <span className="italic text-slate-600 font-medium">Brought Forward Balance</span>
+            <span className="font-financial font-bold text-[#0F172A]">
+              {formatMoney(register.opening_balance_before_range, currencyCode)}
+            </span>
+          </div>
+        )}
+        {!register || register.rows.length === 0 ? (
+          <div className="bento-card p-8 text-center text-sm text-slate-400">
+            No posted bank transactions in this date range.
+          </div>
+        ) : (
+          register.rows.map((row) => (
+            <div key={`m-${row.line_id}`} className="bento-card p-3.5 space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-financial text-xs font-bold text-[#0F172A]">
+                      {row.journal_no}
+                    </span>
+                    <span className="font-financial text-[11px] text-slate-400">{row.date}</span>
+                    {row.is_reconciled && (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                    )}
+                  </div>
+                  <p className="text-xs font-semibold text-[#0F172A] truncate mt-0.5">
+                    {row.card_name || row.memo || "—"}
+                  </p>
+                  {row.card_name && row.memo && (
+                    <p className="text-[11px] text-slate-400 truncate">{row.memo}</p>
+                  )}
+                </div>
+                <div className="text-right shrink-0">
+                  <p
+                    className={`font-financial text-xs font-bold ${
+                      row.deposit > 0 ? "text-[#059669]" : "text-[#D97706]"
+                    }`}
+                  >
+                    {row.deposit > 0
+                      ? `+${formatMoney(row.deposit, currencyCode)}`
+                      : `-${formatMoney(row.withdrawal, currencyCode)}`}
+                  </p>
+                  <p className="font-financial text-[10px] text-slate-500 mt-0.5">
+                    Bal: {formatMoney(row.running_balance, currencyCode)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Ledger Table (Tablet & Desktop) */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

@@ -63,11 +63,12 @@ export function ProfitAndLossView({
   );
 
   return (
-    <table className="w-full text-left border-collapse">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[540px] text-left border-collapse">
       <thead>
         <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <th className="py-3 pl-5 pr-2 w-28">Code</th>
-          <th className="py-3 px-2">Account</th>
+          <th className="py-3 px-2 report-sticky-col bg-[#F8FAFC]">Account</th>
           <th className="py-3 px-3 text-right w-44">Amount</th>
           <th className="py-3 pl-2 pr-5 text-right w-24">% of Sales</th>
         </tr>
@@ -119,7 +120,8 @@ export function ProfitAndLossView({
           </td>
         </tr>
       </tbody>
-    </table>
+      </table>
+    </div>
   );
 }
 
@@ -186,11 +188,12 @@ export function BalanceSheetView({
         )}
       </div>
 
-      <table className="w-full text-left border-collapse">
+      <div className="overflow-x-auto">
+      <table className="w-full min-w-[480px] text-left border-collapse">
         <thead>
           <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <th className="py-3 pl-5 pr-2 w-28">Code</th>
-            <th className="py-3 px-2">Account</th>
+            <th className="py-3 px-2 report-sticky-col bg-[#F8FAFC]">Account</th>
             <th className="py-3 pl-3 pr-5 text-right w-48">Balance</th>
           </tr>
         </thead>
@@ -209,6 +212,7 @@ export function BalanceSheetView({
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -223,11 +227,11 @@ export function TrialBalanceView({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse text-xs">
+      <table className="w-full min-w-[820px] text-left border-collapse text-xs">
         <thead>
           <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            <th className="py-3 pl-5 pr-2 w-24">Code</th>
-            <th className="py-3 px-2">Account</th>
+            <th className="py-3 pl-4 pr-2 min-w-[160px] report-sticky-col bg-[#F8FAFC] shadow-[1px_0_0_rgba(226,232,240,0.9)]">Account</th>
+            <th className="py-3 px-2 w-24">Code</th>
             <th className="py-3 px-2 text-right">Open Dr</th>
             <th className="py-3 px-2 text-right">Open Cr</th>
             <th className="py-3 px-2 text-right">Period Dr</th>
@@ -246,8 +250,8 @@ export function TrialBalanceView({
           ) : (
             report.rows.map((r) => (
               <tr key={r.account_id} className="hover:bg-[#F8FAFC]">
-                <td className="py-2 pl-5 pr-2 font-financial font-bold text-[#0F172A]">{r.code}</td>
-                <td className="py-2 px-2 text-slate-700">{r.name}</td>
+                <td className="py-2 pl-4 pr-2 text-slate-700 font-medium report-sticky-col report-sticky-col-solid shadow-[1px_0_0_rgba(226,232,240,0.7)]">{r.name}</td>
+                <td className="py-2 px-2 font-financial font-bold text-[#0F172A] whitespace-nowrap">{r.code}</td>
                 <td className="py-2 px-2 text-right font-financial text-slate-600">
                   {r.opening_debit > 0 ? formatMoney(r.opening_debit, currencyCode) : "—"}
                 </td>
@@ -346,7 +350,8 @@ export function CashFlowView({
   );
 
   return (
-    <table className="w-full text-left border-collapse">
+    <div className="overflow-x-auto">
+    <table className="w-full min-w-[460px] text-left border-collapse">
       <tbody className="divide-y divide-slate-100">
         {renderBlock("Operating Activities", report.operating_lines, report.operating_total)}
         {renderBlock("Investing Activities", report.investing_lines, report.investing_total)}
@@ -378,6 +383,7 @@ export function CashFlowView({
         </tr>
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -476,10 +482,10 @@ export function AgingReportView({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse text-xs">
+      <table className="w-full min-w-[760px] text-left border-collapse text-xs">
         <thead>
           <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            <th className="py-3 pl-5 pr-2">{report.kind === "AR" ? "Customer" : "Supplier"}</th>
+            <th className="py-3 pl-4 pr-2 min-w-[160px] report-sticky-col bg-[#F8FAFC] shadow-[1px_0_0_rgba(226,232,240,0.9)]">{report.kind === "AR" ? "Customer" : "Supplier"}</th>
             <th className="py-3 px-2 text-right">Current</th>
             <th className="py-3 px-2 text-right">1–30 Days</th>
             <th className="py-3 px-2 text-right">31–60 Days</th>
@@ -499,7 +505,7 @@ export function AgingReportView({
           ) : (
             report.rows.map((r) => (
               <tr key={r.card_id} className="hover:bg-[#F8FAFC]">
-                <td className="py-2.5 pl-5 pr-2">
+                <td className="py-2.5 pl-4 pr-2 report-sticky-col report-sticky-col-solid shadow-[1px_0_0_rgba(226,232,240,0.7)]">
                   <span className="font-financial font-bold text-slate-400 mr-1.5">
                     {r.card_code}
                   </span>

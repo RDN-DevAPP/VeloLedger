@@ -251,7 +251,126 @@ export function RecordJournalEntry({
           </button>
         </div>
 
-        <div className="overflow-x-auto overflow-y-visible">
+        {/* Mobile Repeatable Line Cards */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {lines.map((line, idx) => {
+            const selectedTax = taxCodes.find((t) => t.id === line.taxCodeId) ?? null;
+            const activeAmt = line.debit > 0 ? line.debit : line.credit;
+            const splitPreview =
+              line.autoSplitTax && selectedTax && selectedTax.rate_bps > 0 && activeAmt > 0
+                ? splitTaxInteger(activeAmt, selectedTax.rate_bps, true)
+                : null;
+            return (
+              <div key={`m-${line.key}`} className="p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Line #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={lines.length <= 2}
+                    onClick={() => removeLine(line.key)}
+                    className="p-2 rounded-lg text-slate-400 hover:text-rose-600 disabled:opacity-30"
+                    aria-label="Remove line"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Account
+                  </label>
+                  <SearchableAccountSelect
+                    accounts={detailAccounts}
+                    value={line.accountId}
+                    onChange={(id) => updateLine(line.key, { accountId: id })}
+                    placeholder="Search account code or name..."
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Debit
+                    </label>
+                    <CurrencyInput
+                      valueMinor={line.debit}
+                      currencyCode={currencyCode}
+                      onChangeMinor={(val) =>
+                        updateLine(line.key, {
+                          debit: Math.max(0, val),
+                          credit: val > 0 ? 0 : line.credit,
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Credit
+                    </label>
+                    <CurrencyInput
+                      valueMinor={line.credit}
+                      currencyCode={currencyCode}
+                      onChangeMinor={(val) =>
+                        updateLine(line.key, {
+                          credit: Math.max(0, val),
+                          debit: val > 0 ? 0 : line.debit,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Tax Code
+                    </label>
+                    <select
+                      value={line.taxCodeId ?? ""}
+                      onChange={(e) => {
+                        const nextId = e.target.value
+                          ? Number.parseInt(e.target.value, 10)
+                          : null;
+                        const tc = taxCodes.find((t) => t.id === nextId);
+                        updateLine(line.key, {
+                          taxCodeId: nextId,
+                          autoSplitTax: Boolean(tc && tc.rate_bps > 0),
+                        });
+                      }}
+                      className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-financial text-[#0F172A] bg-white"
+                    >
+                      <option value="">None</option>
+                      {taxCodes.map((tc) => (
+                        <option key={tc.id} value={tc.id}>
+                          {tc.code} ({formatBpsAsPercent(tc.rate_bps)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Memo
+                    </label>
+                    <input
+                      type="text"
+                      value={line.lineMemo}
+                      onChange={(e) => updateLine(line.key, { lineMemo: e.target.value })}
+                      placeholder="Description..."
+                      className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-[#0F172A]"
+                    />
+                  </div>
+                </div>
+                {splitPreview && (
+                  <p className="text-[11px] font-financial text-[#059669] bg-emerald-50 border border-emerald-200/70 rounded-lg px-2.5 py-1">
+                    Auto-split: Net {formatMoney(splitPreview.net, currencyCode)} + Tax{" "}
+                    {formatMoney(splitPreview.tax, currencyCode)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto overflow-y-visible">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-white">
@@ -380,25 +499,25 @@ export function RecordJournalEntry({
       </div>
 
       {/* Sticky Live Totals Footer */}
-      <div className="sticky bottom-0 z-20 px-6 py-4 bg-white border border-slate-200/80 rounded-2xl shadow-elevated flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-6">
-          <div className="text-right">
+      <div className="sticky sticky-footer-mobile z-20 px-4 sm:px-6 py-3 sm:py-4 bg-white border border-slate-200/80 rounded-2xl shadow-elevated flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-4 sm:gap-6">
+          <div className="text-left sm:text-right">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
               Total Debit
             </span>
-            <span className="font-financial text-sm font-bold text-[#0F172A]">
+            <span className="font-financial text-xs sm:text-sm font-bold text-[#0F172A]">
               {formatMoney(totals.debit, currencyCode)}
             </span>
           </div>
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
               Total Kredit
             </span>
-            <span className="font-financial text-sm font-bold text-[#0F172A]">
+            <span className="font-financial text-xs sm:text-sm font-bold text-[#0F172A]">
               {formatMoney(totals.credit, currencyCode)}
             </span>
           </div>
-          <div className="pl-5 border-l border-slate-200 flex items-center gap-2.5">
+          <div className="sm:pl-5 sm:border-l border-slate-200 flex items-center gap-2">
             {isBalanced ? (
               <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
             ) : (
@@ -409,7 +528,7 @@ export function RecordJournalEntry({
                 Out of Balance
               </span>
               <span
-                className={`font-financial text-sm font-bold ${
+                className={`font-financial text-xs sm:text-sm font-bold ${
                   totals.outOfBalance === 0 ? "text-[#10B981]" : "text-[#E11D48]"
                 }`}
               >
@@ -422,7 +541,7 @@ export function RecordJournalEntry({
         <button
           type="submit"
           disabled={saving || !isBalanced}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
         >
           <Save className="w-4 h-4" />
           {saving ? "Posting Journal..." : "Record Journal Entry"}

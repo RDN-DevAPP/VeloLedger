@@ -1,17 +1,124 @@
-use crate::db::Database;
+use crate::db::{validate_safe_file_path, Database};
 use crate::error::{AppError, AppResult};
 use crate::models::{
     BackupResult, CloseFiscalYearRequest, CloseFiscalYearResult, DatabaseInfo, FiscalLock,
-    RestoreResult, SetLockDateRequest, YearEndPreview,
+    LocalBackupFile, PlatformStorageInfo, RestoreResult, SetLockDateRequest, YearEndPreview,
 };
 use crate::repositories::fiscal_repo;
 use crate::security::{
     ensure_default_admin, log_audit, require_permission, Permission, SessionState,
 };
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use serde_json::json;
-use std::path::Path;
-use tauri::State;
+use std::path::{Path, PathBuf};
+use tauri::{AppHandle, Manager, State};
+
+fn resolve_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
+    let base = app
+        .path()
+        .app_data_dir()
+        .or_else(|_| app.path().app_cache_dir())
+        .map_err(|e| AppError::Internal(format!("Failed to resolve sandbox backup dir: {e}")))?;
+    let dir = base.join("backups");
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::Internal(format!("Failed to create backup vault folder: {e}")))?;
+    Ok(dir)
+}
+
+pub fn resolve_export_dir(app: &AppHandle) -> AppResult<PathBuf> {
+    let candidate = app
+        .path()
+        .document_dir()
+        .map(|d| d.join("VeloLedger"))
+        .ok()
+        .filter(|d| std::fs::create_dir_all(d).is_ok());
+    if let Some(dir) = candidate {
+        return Ok(dir);
+    }
+    let fallback_base = app
+        .path()
+        .app_cache_dir()
+        .or_else(|_| app.path().app_data_dir())
+        .map_err(|e| AppError::Internal(format!("Failed to resolve export directory: {e}")))?;
+    let fallback = fallback_base.join("exports");
+    std::fs::create_dir_all(&fallback)
+        .map_err(|e| AppError::Internal(format!("Failed to create export folder: {e}")))?;
+    Ok(fallback)
+}
+
+#[tauri::command]
+pub fn get_platform_storage_info(
+    app: AppHandle,
+    session: State<'_, SessionState>,
+) -> AppResult<PlatformStorageInfo> {
+    require_permission(&session, Permission::ReadBasic)?;
+    let backup_dir = resolve_backup_dir(&app)?;
+    let export_dir = resolve_export_dir(&app)?;
+    let is_mobile = cfg!(mobile);
+    let platform = std::env::consts::OS.to_string();
+    Ok(PlatformStorageInfo {
+        platform,
+        is_mobile,
+        backup_dir: backup_dir.to_string_lossy().to_string(),
+        export_dir: export_dir.to_string_lossy().to_string(),
+    })
+}
+
+#[tauri::command]
+pub fn list_local_backups(
+    app: AppHandle,
+    session: State<'_, SessionState>,
+) -> AppResult<Vec<LocalBackupFile>> {
+    require_permission(&session, Permission::AdminOnly)?;
+    let mut dirs = vec![resolve_backup_dir(&app)?];
+    if let Ok(app_data) = app.path().app_data_dir() {
+        dirs.push(app_data);
+    }
+
+    let mut files = Vec::new();
+    for dir in dirs {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            let ext = path
+                .extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_ascii_lowercase())
+                .unwrap_or_default();
+            if !matches!(ext.as_str(), "vlb" | "veloledger" | "sqlite" | "db") {
+                continue;
+            }
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or_default()
+                .to_string();
+            if name == "veloledger.sqlite" {
+                continue;
+            }
+            let meta = entry.metadata().ok();
+            let size_bytes = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+            let modified_at = meta
+                .and_then(|m| m.modified().ok())
+                .map(|t| DateTime::<Utc>::from(t).to_rfc3339())
+                .unwrap_or_default();
+            files.push(LocalBackupFile {
+                file_name: name,
+                file_path: path.to_string_lossy().to_string(),
+                size_bytes,
+                modified_at,
+            });
+        }
+    }
+
+    files.sort_by(|a, b| b.modified_at.cmp(&a.modified_at));
+    Ok(files)
+}
 
 #[tauri::command]
 pub fn list_fiscal_locks(
@@ -103,19 +210,28 @@ pub fn get_database_info(
 
 #[tauri::command]
 pub fn backup_database(
+    app: AppHandle,
     db: State<'_, Database>,
     session: State<'_, SessionState>,
-    dest_path: String,
+    dest_path: Option<String>,
 ) -> AppResult<BackupResult> {
     let actor = require_permission(&session, Permission::AdminOnly)?;
-    let trimmed = dest_path.trim();
-    if trimmed.is_empty() {
-        return Err(AppError::Validation(
-            "Destination backup path is required.".to_string(),
-        ));
-    }
-    let size_bytes = db.backup_to_path(Path::new(trimmed))?;
+    let requested = dest_path.unwrap_or_default();
+    let trimmed = requested.trim();
+
+    let resolved_path: PathBuf = if trimmed.is_empty() {
+        let dir = resolve_backup_dir(&app)?;
+        let ts = Utc::now().format("%Y%m%d_%H%M%S");
+        dir.join(format!("VeloLedger_Backup_{ts}.vlb"))
+    } else {
+        let p = PathBuf::from(trimmed);
+        validate_safe_file_path(&p)?;
+        p
+    };
+
+    let size_bytes = db.backup_to_path(&resolved_path)?;
     let created_at = Utc::now().to_rfc3339();
+    let saved_str = resolved_path.to_string_lossy().to_string();
 
     if let Ok(conn) = db.lock() {
         let _ = log_audit(
@@ -123,13 +239,13 @@ pub fn backup_database(
             Some(actor.id),
             "BACKUP_DATABASE",
             "Database",
-            trimmed,
-            json!({ "file_path": trimmed, "size_bytes": size_bytes }),
+            &saved_str,
+            json!({ "file_path": saved_str, "size_bytes": size_bytes }),
         );
     }
 
     Ok(BackupResult {
-        file_path: trimmed.to_string(),
+        file_path: saved_str,
         size_bytes,
         created_at,
     })

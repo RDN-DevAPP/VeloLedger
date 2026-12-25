@@ -6,6 +6,7 @@ import { useI18n } from "./lib/i18n";
 import { LoginScreen } from "./components/auth/LoginScreen";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopBar } from "./components/layout/TopBar";
+import { MobileBottomNav } from "./components/layout/MobileBottomNav";
 import { QuickSearchModal } from "./components/layout/QuickSearchModal";
 import { FindTransactionsModal } from "./components/layout/FindTransactionsModal";
 import { ShortcutsModal } from "./components/common/ShortcutsModal";
@@ -438,7 +439,7 @@ export function App() {
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 overflow-y-auto p-5 lg:p-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 lg:p-6 pb-24 lg:pb-6">
           {activeModule === "command-centre" && (
             <CommandCentre
               company={company}
@@ -565,6 +566,15 @@ export function App() {
           )}
         </main>
       </div>
+
+      <MobileBottomNav
+        activeModule={activeModule}
+        currentUser={currentUser}
+        companyName={company.name}
+        onNavigate={handleNavigate}
+        onOpenFindTransactions={() => setFindTxOpen(true)}
+        onLogout={handleLogout}
+      />
 
       <QuickSearchModal
         isOpen={searchOpen}

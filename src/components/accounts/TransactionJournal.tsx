@@ -149,8 +149,67 @@ export function TransactionJournal({
         )}
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {loading ? (
+          <div className="bento-card p-8 text-center text-sm text-slate-400">
+            Loading transaction journal...
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="bento-card p-6">
+            <EmptyState
+              icon={ScrollText}
+              title="Belum Ada Jurnal Transaksi"
+              description="Tidak ada entri jurnal yang cocok dengan filter tanggal atau modul yang dipilih."
+            />
+          </div>
+        ) : (
+          entries.map((entry) => (
+            <div
+              key={`m-${entry.id}`}
+              onClick={() => handleInspect(entry.id)}
+              className={`bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform ${
+                entry.status === "Void" ? "opacity-60" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-financial text-xs font-bold text-[#0F172A]">
+                      {entry.journal_no}
+                    </span>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        entry.status === "Posted"
+                          ? "bg-emerald-50 text-[#059669]"
+                          : "bg-rose-50 text-rose-600"
+                      }`}
+                    >
+                      {entry.status}
+                    </span>
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                      {entry.source_module}
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[#0F172A] truncate mt-1">
+                    {entry.memo || "—"}
+                  </p>
+                  <p className="text-[11px] font-financial text-slate-400 mt-0.5">
+                    {entry.date}
+                    {entry.card_name ? ` · ${entry.card_name}` : ""}
+                  </p>
+                </div>
+                <span className="font-financial text-xs font-bold text-[#0F172A] whitespace-nowrap shrink-0">
+                  {formatMoney(entry.total_debit, currencyCode)}
+                </span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Table (Tablet & Desktop) */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

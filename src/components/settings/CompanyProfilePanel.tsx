@@ -130,6 +130,7 @@ export function CompanyProfilePanel({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">Fiscal Year</label>
           <input
             type="number"
+            inputMode="numeric"
             min={1990}
             max={2100}
             value={form.fiscal_year}

@@ -43,10 +43,12 @@ import type {
   JournalEntryListItem,
   JournalFilter,
   LinkedAccount,
+  LocalBackupFile,
   LoginRequest,
   OpeningBalanceItem,
   OpeningBalanceSummary,
   Payment,
+  PlatformStorageInfo,
   ProfitAndLossReport,
   Purchase,
   PurchaseDetail,
@@ -277,8 +279,11 @@ export const api = {
   closeFiscalYear: (request: CloseFiscalYearRequest) =>
     callBackend<CloseFiscalYearResult>("close_fiscal_year", { request }),
   getDatabaseInfo: () => callBackend<DatabaseInfo>("get_database_info"),
-  backupDatabase: (destPath: string) =>
-    callBackend<BackupResult>("backup_database", { destPath }),
+  getPlatformStorageInfo: () =>
+    callBackend<PlatformStorageInfo>("get_platform_storage_info"),
+  listLocalBackups: () => callBackend<LocalBackupFile[]>("list_local_backups"),
+  backupDatabase: (destPath?: string | null) =>
+    callBackend<BackupResult>("backup_database", { destPath: destPath ?? null }),
   restoreDatabase: (srcPath: string) =>
     callBackend<RestoreResult>("restore_database", { srcPath }),
   switchCompanyFile: (filePath: string) =>

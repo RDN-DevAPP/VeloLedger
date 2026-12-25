@@ -151,3 +151,19 @@ pub struct DatabaseInfo {
     pub db_path: String,
     pub size_bytes: u64,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LocalBackupFile {
+    pub file_name: String,
+    pub file_path: String,
+    pub size_bytes: u64,
+    pub modified_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlatformStorageInfo {
+    pub platform: String,
+    pub is_mobile: bool,
+    pub backup_dir: String,
+    pub export_dir: String,
+}

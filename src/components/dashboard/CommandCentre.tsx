@@ -290,93 +290,93 @@ export function CommandCentre({
       </div>
 
       {/* 12-COLUMN GUIDED BENTO GRID */}
-      <div className="grid grid-cols-12 gap-5">
-        {/* ROW 1 — FINANCIAL PULSE (4 Equal Bento KPI Cards, 3 cols each) */}
+      <div className="grid grid-cols-12 gap-3 sm:gap-5">
+        {/* ROW 1 — FINANCIAL PULSE (2x2 compact on mobile, 4-col on xl) */}
         <button
           onClick={() =>
             allowAccounting ? onNavigate("banking", "register") : onNavigate("accounts", "list")
           }
-          className="col-span-12 sm:col-span-6 xl:col-span-3 bento-card-interactive p-5 text-left group"
+          className="col-span-6 xl:col-span-3 bento-card-interactive p-3.5 sm:p-5 text-left group min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
-              {tr("Total Kas & Bank", "Total Cash & Bank")}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
+              {tr("Total Kas & Bank", "Cash & Bank")}
             </span>
-            <span className="w-7 h-7 rounded-lg bg-emerald-50 text-[#10B981] flex items-center justify-center">
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-50 text-[#10B981] flex items-center justify-center shrink-0">
               <Landmark className="w-3.5 h-3.5" />
             </span>
           </div>
           <p
-            className={`mt-3 text-right font-financial text-xl font-bold tracking-tight truncate ${
+            className={`mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold tracking-tight truncate ${
               bankCashTotal >= 0 ? "text-[#10B981]" : "text-[#E11D48]"
             }`}
           >
             {formatMoney(bankCashTotal, company.currency_code)}
           </p>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>{tr("Saldo seluruh rekening aktif", "Active bank & cash accounts")}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#10B981] transition-colors" />
+          <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="truncate">{tr("Rekening aktif", "Active accounts")}</span>
+            <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-300 group-hover:text-[#10B981] transition-colors shrink-0" />
           </p>
         </button>
 
         <button
           onClick={() => onNavigate("sales", "register")}
-          className="col-span-12 sm:col-span-6 xl:col-span-3 bento-card-interactive p-5 text-left group"
+          className="col-span-6 xl:col-span-3 bento-card-interactive p-3.5 sm:p-5 text-left group min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
-              {tr("Piutang Usaha (AR)", "Accounts Receivable (AR)")}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
+              {tr("Piutang (AR)", "Receivables")}
             </span>
-            <span className="w-7 h-7 rounded-lg bg-amber-50 text-[#D97706] flex items-center justify-center">
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">
               <TrendingUp className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-3 text-right font-financial text-xl font-bold text-[#0F172A] tracking-tight truncate">
+          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
             {formatMoney(totalAr, company.currency_code)}
           </p>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span className="font-financial">
-              {openSalesCount} {tr("faktur belum lunas", "open invoice(s)")}
+          <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="font-financial truncate">
+              {openSalesCount} {tr("faktur terbuka", "open inv.")}
             </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#D97706] transition-colors" />
+            <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-300 group-hover:text-[#D97706] transition-colors shrink-0" />
           </p>
         </button>
 
         <button
           onClick={() => onNavigate("purchases", "register")}
-          className="col-span-12 sm:col-span-6 xl:col-span-3 bento-card-interactive p-5 text-left group"
+          className="col-span-6 xl:col-span-3 bento-card-interactive p-3.5 sm:p-5 text-left group min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
-              {tr("Utang Usaha (AP)", "Accounts Payable (AP)")}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
+              {tr("Utang (AP)", "Payables")}
             </span>
-            <span className="w-7 h-7 rounded-lg bg-slate-100 text-[#0F172A] flex items-center justify-center">
+            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 text-[#0F172A] flex items-center justify-center shrink-0">
               <ShoppingBag className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-3 text-right font-financial text-xl font-bold text-[#0F172A] tracking-tight truncate">
+          <p className="mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold text-[#0F172A] tracking-tight truncate">
             {formatMoney(totalAp, company.currency_code)}
           </p>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span className="font-financial">
-              {openBillsCount} {tr("tagihan belum lunas", "open bill(s)")}
+          <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="font-financial truncate">
+              {openBillsCount} {tr("tagihan terbuka", "open bill(s)")}
             </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0F172A] transition-colors" />
+            <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-300 group-hover:text-[#0F172A] transition-colors shrink-0" />
           </p>
         </button>
 
         <button
           onClick={() => (allowReports ? onNavigate("reports", "profit-loss") : undefined)}
-          className={`col-span-12 sm:col-span-6 xl:col-span-3 p-5 text-left group ${
+          className={`col-span-6 xl:col-span-3 p-3.5 sm:p-5 text-left group min-w-0 ${
             allowReports ? "bento-card-interactive" : "bento-card cursor-default"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
-              {tr("Laba Bersih (YTD)", "Net Profit (YTD)")}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
+              {tr("Laba Bersih", "Net Profit")}
             </span>
             <span
-              className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 ${
                 netProfitYtd >= 0
                   ? "bg-emerald-50 text-[#10B981]"
                   : "bg-rose-50 text-[#E11D48]"
@@ -386,18 +386,18 @@ export function CommandCentre({
             </span>
           </div>
           <p
-            className={`mt-3 text-right font-financial text-xl font-bold tracking-tight truncate ${
+            className={`mt-2.5 sm:mt-3 text-right font-financial text-[15px] sm:text-xl font-bold tracking-tight truncate ${
               netProfitYtd >= 0 ? "text-[#10B981]" : "text-[#E11D48]"
             }`}
           >
             {formatMoney(netProfitYtd, company.currency_code)}
           </p>
-          <p className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span className="font-financial">
-              {tr(`Akumulasi FY ${company.fiscal_year}`, `Year-to-date FY ${company.fiscal_year}`)}
+          <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-slate-400 flex items-center justify-between gap-1">
+            <span className="font-financial truncate">
+              {tr(`YTD FY ${company.fiscal_year}`, `YTD FY ${company.fiscal_year}`)}
             </span>
             {allowReports && (
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#10B981] transition-colors" />
+              <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-300 group-hover:text-[#10B981] transition-colors shrink-0" />
             )}
           </p>
         </button>
@@ -780,59 +780,102 @@ export function CommandCentre({
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto -mx-2 px-2">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200/80 text-slate-400 text-[11px]">
-                    <th className="text-left pb-2.5 font-semibold">{tr("Tanggal", "Date")}</th>
-                    <th className="text-left pb-2.5 font-semibold">{tr("No. Bukti", "Doc No")}</th>
-                    <th className="text-left pb-2.5 font-semibold">
-                      {tr("Keterangan", "Memo / Contact")}
-                    </th>
-                    <th className="text-left pb-2.5 font-semibold">{tr("Status", "Status")}</th>
-                    <th className="text-right pb-2.5 font-semibold">{tr("Nominal", "Amount")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recentTx.map((tx) => (
-                    <tr
-                      key={tx.journal_entry_id}
-                      onClick={() => handleInspectTx(tx.journal_entry_id)}
-                      className="hover:bg-slate-50/90 cursor-pointer transition-colors"
-                    >
-                      <td className="py-2.5 pr-2 font-financial text-slate-500 whitespace-nowrap">
-                        {tx.date}
-                      </td>
-                      <td className="py-2.5 pr-2 font-financial font-bold text-[#0F172A] whitespace-nowrap">
-                        {tx.journal_no}
-                      </td>
-                      <td className="py-2.5 pr-2 max-w-[200px]">
-                        <p className="font-medium text-slate-700 truncate">
+            <>
+              {/* Mobile Stacked Activity Cards */}
+              <div className="md:hidden space-y-2.5">
+                {recentTx.map((tx) => (
+                  <button
+                    key={`m-${tx.journal_entry_id}`}
+                    onClick={() => handleInspectTx(tx.journal_entry_id)}
+                    className="w-full text-left p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 active:scale-[0.99] transition-transform"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-financial text-xs font-bold text-[#0F172A]">
+                            {tx.journal_no}
+                          </span>
+                          <span
+                            className={`inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                              tx.status === "Posted"
+                                ? "bg-emerald-50 text-[#10B981]"
+                                : "bg-rose-50 text-[#E11D48]"
+                            }`}
+                          >
+                            {tx.status}
+                          </span>
+                        </div>
+                        <p className="text-xs font-medium text-slate-700 truncate mt-1">
                           {tx.memo || tx.source_module}
                         </p>
-                        {tx.card_name && (
-                          <p className="text-[10px] text-slate-400 truncate">{tx.card_name}</p>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-2 whitespace-nowrap">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                            tx.status === "Posted"
-                              ? "bg-emerald-50 text-[#10B981]"
-                              : "bg-rose-50 text-[#E11D48]"
-                          }`}
-                        >
-                          {tx.status}
-                        </span>
-                      </td>
-                      <td className="py-2.5 text-right font-financial font-bold text-[#0F172A] whitespace-nowrap">
+                        <p className="text-[11px] text-slate-400 font-financial mt-0.5">
+                          {tx.date}
+                          {tx.card_name ? ` · ${tx.card_name}` : ""}
+                        </p>
+                      </div>
+                      <span className="font-financial text-xs font-bold text-[#0F172A] whitespace-nowrap shrink-0">
                         {formatMoney(tx.total_amount, company.currency_code)}
-                      </td>
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Desktop / Tablet Table */}
+              <div className="hidden md:block overflow-x-auto -mx-2 px-2">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200/80 text-slate-400 text-[11px]">
+                      <th className="text-left pb-2.5 font-semibold">{tr("Tanggal", "Date")}</th>
+                      <th className="text-left pb-2.5 font-semibold">{tr("No. Bukti", "Doc No")}</th>
+                      <th className="text-left pb-2.5 font-semibold">
+                        {tr("Keterangan", "Memo / Contact")}
+                      </th>
+                      <th className="text-left pb-2.5 font-semibold">{tr("Status", "Status")}</th>
+                      <th className="text-right pb-2.5 font-semibold">{tr("Nominal", "Amount")}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {recentTx.map((tx) => (
+                      <tr
+                        key={tx.journal_entry_id}
+                        onClick={() => handleInspectTx(tx.journal_entry_id)}
+                        className="hover:bg-slate-50/90 cursor-pointer transition-colors"
+                      >
+                        <td className="py-2.5 pr-2 font-financial text-slate-500 whitespace-nowrap">
+                          {tx.date}
+                        </td>
+                        <td className="py-2.5 pr-2 font-financial font-bold text-[#0F172A] whitespace-nowrap">
+                          {tx.journal_no}
+                        </td>
+                        <td className="py-2.5 pr-2 max-w-[200px]">
+                          <p className="font-medium text-slate-700 truncate">
+                            {tx.memo || tx.source_module}
+                          </p>
+                          {tx.card_name && (
+                            <p className="text-[10px] text-slate-400 truncate">{tx.card_name}</p>
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-2 whitespace-nowrap">
+                          <span
+                            className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              tx.status === "Posted"
+                                ? "bg-emerald-50 text-[#10B981]"
+                                : "bg-rose-50 text-[#E11D48]"
+                            }`}
+                          >
+                            {tx.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 text-right font-financial font-bold text-[#0F172A] whitespace-nowrap">
+                          {formatMoney(tx.total_amount, company.currency_code)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       </div>

@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "VeloLedger",
   "version": "1.0.0",
-  "identifier": "com.rdndevapp.veloledger",
+  "identifier": "com.veloledger.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -29,8 +29,8 @@
     "active": true,
     "targets": "all",
     "category": "Finance",
-    "shortDescription": "Offline-First Desktop Accounting Application",
-    "longDescription": "VeloLedger is a high-speed offline-first desktop accounting application with double-entry ledger, perpetual inventory, financial reporting, and RBAC security.",
+    "shortDescription": "Offline-First Cross-Platform Accounting Application",
+    "longDescription": "VeloLedger is a high-speed offline-first accounting application for Windows, Android, and iOS with double-entry ledger, perpetual inventory, financial reporting, and RBAC security.",
     "copyright": "Copyright © 2026 RDN-devApp. All rights reserved.",
     "publisher": "RDN-devApp",
     "icon": [

@@ -168,8 +168,83 @@ export function CardFileModule({
         </label>
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="bento-card p-6">
+            <EmptyState
+              icon={Users}
+              title={
+                cards.length === 0
+                  ? tr("Kartu Kontak Masih Kosong", "No Contacts in Card File Yet")
+                  : tr("Kontak Tidak Ditemukan", "No Matching Contacts")
+              }
+              description={
+                cards.length === 0
+                  ? tr(
+                      "Tambahkan Pelanggan atau Pemasok pertama Anda.",
+                      "Add your first Customer or Supplier."
+                    )
+                  : tr(
+                      "Coba ubah kata kunci pencarian atau filter kategori.",
+                      "Try adjusting your search query or filter."
+                    )
+              }
+              actionLabel={
+                cards.length === 0
+                  ? tr("+ Tambah Kontak Pertama", "+ Add First Contact")
+                  : undefined
+              }
+              onAction={() => {
+                setEditingCard(null);
+                setModalOpen(true);
+              }}
+            />
+          </div>
+        ) : (
+          filtered.map((card) => (
+            <div
+              key={`m-${card.id}`}
+              onClick={() => setInspectingCard(card)}
+              className={`bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform ${
+                !card.is_active ? "opacity-60" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-financial text-xs font-bold text-[#0F172A]">
+                      {card.card_code}
+                    </span>
+                    <span
+                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        TYPE_STYLES[card.card_type]
+                      }`}
+                    >
+                      {card.card_type}
+                    </span>
+                  </div>
+                  <p className="text-sm font-bold text-[#0F172A] mt-1 truncate">{card.name}</p>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {[card.phone, card.email].filter(Boolean).join(" · ") || "No contact info"}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="font-financial text-xs font-bold text-[#0F172A]">
+                    {formatMoney(card.credit_limit, currencyCode)}
+                  </p>
+                  <p className="font-financial text-[10px] text-slate-400 mt-0.5">
+                    Terms: {card.payment_terms_days}d
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Table (Tablet & Desktop) */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

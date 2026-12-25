@@ -63,7 +63,7 @@ export function Sidebar({ activeModule, userRole, onSelect }: SidebarProps) {
   const { t, tr } = useI18n();
 
   return (
-    <aside className="w-56 xl:w-60 shrink-0 bg-[#0F172A] text-slate-300 flex flex-col border-r border-slate-800/80 select-none">
+    <aside className="hidden lg:flex w-56 xl:w-60 shrink-0 bg-[#0F172A] text-slate-300 flex-col border-r border-slate-800/80 select-none">
       {/* Brand Header */}
       <div className="h-16 px-4 flex items-center gap-3 border-b border-slate-800/80">
         <div className="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0">

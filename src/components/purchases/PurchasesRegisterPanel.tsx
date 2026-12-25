@@ -121,7 +121,100 @@ export function PurchasesRegisterPanel({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="bento-card p-6">
+            <EmptyState
+              icon={ShoppingBag}
+              title={tr("Belum Ada Transaksi Pembelian", "No Purchase Documents Found")}
+              description={tr(
+                "Catat tagihan atau pesanan pembelian pertama Anda.",
+                "Record your first supplier bill or purchase order."
+              )}
+              actionLabel={onCreateNew ? tr("+ Catat Tagihan Pertama", "+ Record First Bill") : undefined}
+              onAction={onCreateNew}
+            />
+          </div>
+        ) : (
+          filtered.map((p) => {
+            const balanceDue =
+              p.doc_type === "Bill" ? Math.max(0, p.total_amount - p.amount_paid) : 0;
+            return (
+              <div
+                key={`m-${p.id}`}
+                onClick={() => handleOpenDetail(p.id, "document")}
+                className="bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-financial text-xs font-bold text-[#0F172A]">
+                        {p.bill_no}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                        {p.doc_type}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          p.status === "Paid" || p.status === "Closed"
+                            ? "bg-emerald-50 text-[#10B981]"
+                            : p.status === "Void"
+                              ? "bg-rose-50 text-[#E11D48]"
+                              : "bg-amber-50 text-[#D97706]"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-[#0F172A] mt-1 truncate">{p.card_name}</p>
+                    <p className="text-[11px] font-financial text-slate-400 mt-0.5">{p.date}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-financial text-xs font-bold text-[#0F172A]">
+                      {formatMoney(p.total_amount, currencyCode)}
+                    </p>
+                    {balanceDue > 0 && (
+                      <p className="font-financial text-[10px] font-semibold text-[#D97706] mt-0.5">
+                        Due {formatMoney(balanceDue, currencyCode)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {((p.doc_type === "Quote" || p.doc_type === "Order") ||
+                  (p.doc_type === "Bill" && p.status === "Open")) && (
+                  <div
+                    className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(p.doc_type === "Quote" || p.doc_type === "Order") && (
+                      <button
+                        disabled={convertingId === p.id}
+                        onClick={() => handleConvert(p)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold disabled:opacity-50"
+                      >
+                        <ArrowRightCircle className="w-3.5 h-3.5 text-[#10B981]" />
+                        Convert to Bill
+                      </button>
+                    )}
+                    {p.doc_type === "Bill" && p.status === "Open" && (
+                      <button
+                        onClick={() => onPayBillFor(p.card_id)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-50 text-[#D97706] border border-amber-200 text-[11px] font-semibold"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        Pay Bill
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>

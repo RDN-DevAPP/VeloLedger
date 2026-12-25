@@ -239,6 +239,7 @@ export function AdjustInventoryPanel({
                     <td className="py-2.5 px-2">
                       <input
                         type="number"
+                        inputMode="decimal"
                         step="any"
                         value={row.qtyChange}
                         onChange={(e) => updateRow(row.key, { qtyChange: e.target.value })}

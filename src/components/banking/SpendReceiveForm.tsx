@@ -364,7 +364,75 @@ export function SpendReceiveForm({
           </button>
         </div>
 
-        <div className="overflow-x-auto overflow-y-visible">
+        {/* Mobile Repeatable Allocation Cards */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {rows.map((row, idx) => (
+            <div key={`m-${row.key}`} className="p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Allocation #{idx + 1}
+                </span>
+                <button
+                  type="button"
+                  disabled={rows.length <= 1}
+                  onClick={() => removeRow(row.key)}
+                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 disabled:opacity-30"
+                  aria-label="Remove allocation"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+              <SearchableAccountSelect
+                accounts={allocationAccounts}
+                value={row.accountId}
+                onChange={(id) => updateRow(row.key, { accountId: id })}
+                placeholder={isSpend ? "Select expense / asset..." : "Select income / account..."}
+              />
+              <input
+                type="text"
+                value={row.lineMemo}
+                onChange={(e) => updateRow(row.key, { lineMemo: e.target.value })}
+                placeholder="Line memo..."
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-200 text-xs text-[#0F172A]"
+              />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Tax Code
+                  </label>
+                  <select
+                    value={row.taxCodeId ?? ""}
+                    onChange={(e) =>
+                      updateRow(row.key, {
+                        taxCodeId: e.target.value ? Number.parseInt(e.target.value, 10) : null,
+                      })
+                    }
+                    className="w-full min-h-[42px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-financial text-[#0F172A] bg-white"
+                  >
+                    <option value="">NT (0%)</option>
+                    {taxCodes.map((tc) => (
+                      <option key={tc.id} value={tc.id}>
+                        {tc.code} ({formatBpsAsPercent(tc.rate_bps)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Amount
+                  </label>
+                  <CurrencyInput
+                    valueMinor={row.amount}
+                    currencyCode={currencyCode}
+                    onChangeMinor={(val) => updateRow(row.key, { amount: Math.max(0, val) })}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto overflow-y-visible">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -439,7 +507,7 @@ export function SpendReceiveForm({
         </div>
 
         {/* Footer Totals */}
-        <div className="px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 rounded-b-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="sticky sticky-footer-mobile z-20 px-4 sm:px-6 py-3 sm:py-4 bg-[#F8FAFC] border-t border-slate-200 rounded-b-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-wrap items-center gap-6">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
@@ -474,7 +542,7 @@ export function SpendReceiveForm({
           <button
             type="submit"
             disabled={saving || totals.grandTotal <= 0}
-            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-white text-xs font-semibold disabled:opacity-50 transition-colors shadow-sm ${
+            className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-white text-xs font-semibold disabled:opacity-50 transition-colors shadow-sm ${
               isSpend
                 ? "bg-[#0F172A] hover:bg-slate-800"
                 : "bg-[#10B981] hover:bg-[#059669]"

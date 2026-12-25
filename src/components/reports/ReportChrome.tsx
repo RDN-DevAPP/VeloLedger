@@ -31,7 +31,7 @@ export function ReportToolbar({
           type="button"
           disabled={exporting}
           onClick={onExportXlsx}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 shadow-sm"
+          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 shadow-sm"
         >
           <FileSpreadsheet className="w-3.5 h-3.5" />
           {t("reports.exportExcel")}
@@ -40,7 +40,7 @@ export function ReportToolbar({
           type="button"
           disabled={exporting}
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
+          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
         >
           <FileText className="w-3.5 h-3.5 text-[#D97706]" />
           CSV
@@ -48,7 +48,7 @@ export function ReportToolbar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800"
+          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800"
         >
           <Printer className="w-3.5 h-3.5" />
           {t("reports.printPdf")}

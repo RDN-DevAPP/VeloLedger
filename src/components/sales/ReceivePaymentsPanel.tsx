@@ -215,7 +215,73 @@ export function ReceivePaymentsPanel({
             </h4>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Allocation Cards */}
+          <div className="md:hidden divide-y divide-slate-200">
+            {!customerId ? (
+              <p className="py-8 px-4 text-center text-xs text-slate-400">
+                Select a customer above to view open invoices.
+              </p>
+            ) : openInvoices.length === 0 ? (
+              <p className="py-8 px-4 text-center text-xs text-slate-400">
+                No open invoices remaining for this customer.
+              </p>
+            ) : (
+              openInvoices.map((inv) => {
+                const remaining = Math.max(0, inv.total_amount - inv.amount_paid);
+                const applied = allocMap[inv.id] ?? 0;
+                return (
+                  <div
+                    key={`m-${inv.id}`}
+                    className={`p-4 space-y-2.5 ${applied > 0 ? "bg-emerald-50/40" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-financial text-xs font-bold text-[#0F172A]">
+                          {inv.invoice_no}
+                        </p>
+                        <p className="font-financial text-[11px] text-slate-500">
+                          {inv.date} {inv.due_date ? `→ ${inv.due_date}` : ""}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-financial text-xs font-bold text-[#D97706]">
+                          Due {formatMoney(remaining, currencyCode)}
+                        </p>
+                        <p className="font-financial text-[10px] text-slate-400">
+                          Total {formatMoney(inv.total_amount, currencyCode)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1">
+                        <CurrencyInput
+                          valueMinor={applied}
+                          currencyCode={currencyCode}
+                          onChangeMinor={(v) =>
+                            setAllocMap((prev) => ({
+                              ...prev,
+                              [inv.id]: Math.min(remaining, Math.max(0, v)),
+                            }))
+                          }
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAllocMap((prev) => ({ ...prev, [inv.id]: remaining }))
+                        }
+                        className="min-h-[42px] px-3 rounded-lg bg-emerald-50 text-[#059669] border border-emerald-200 font-semibold text-xs shrink-0"
+                      >
+                        Pay Full
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -293,7 +359,7 @@ export function ReceivePaymentsPanel({
             </table>
           </div>
 
-          <div className="px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
                 Total Receipt Applied
@@ -305,7 +371,7 @@ export function ReceivePaymentsPanel({
             <button
               type="submit"
               disabled={saving || totalApplied <= 0}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 shadow-sm"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold hover:bg-[#059669] disabled:opacity-50 shadow-sm"
             >
               <CheckCircle2 className="w-4 h-4" />
               {saving ? "Recording Receipt..." : "Record Customer Payment"}

@@ -23,10 +23,22 @@ pub struct Database {
     db_path: Mutex<Option<PathBuf>>,
 }
 
-/// Guards file operations against empty paths and `..` directory traversal segments.
+/// Detects Android/iOS opaque document provider URIs that cannot be opened directly with `std::fs`.
+pub fn is_content_uri(raw: &str) -> bool {
+    let lower = raw.trim().to_ascii_lowercase();
+    lower.starts_with("content://")
+}
+
+/// Guards file operations against empty paths, opaque mobile URIs, and `..` directory traversal segments.
 pub fn validate_safe_file_path(path: &Path) -> AppResult<()> {
-    if path.as_os_str().is_empty() {
+    let raw = path.as_os_str().to_string_lossy();
+    if raw.trim().is_empty() {
         return Err(AppError::Validation("File path cannot be empty.".to_string()));
+    }
+    if is_content_uri(&raw) {
+        return Err(AppError::Validation(
+            "Received a mobile content:// URI that cannot be accessed directly. Please use the in-app VeloLedger Backup Vault or Export folder.".to_string(),
+        ));
     }
     for comp in path.components() {
         if matches!(comp, Component::ParentDir) {

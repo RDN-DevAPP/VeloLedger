@@ -191,7 +191,98 @@ export function InventoryModule({
             </button>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+          {/* Mobile Stacked Bento Cards */}
+          <div className="md:hidden space-y-2.5">
+            {filteredItems.length === 0 ? (
+              <div className="bento-card p-6">
+                <EmptyState
+                  icon={Package}
+                  title={
+                    items.length === 0
+                      ? tr("Belum Ada Barang Persediaan", "No Inventory Items Yet")
+                      : tr("Barang Tidak Ditemukan", "No Matching Items")
+                  }
+                  description={
+                    items.length === 0
+                      ? tr(
+                          "Tambahkan produk pertama Anda untuk penilaian HPP otomatis.",
+                          "Add your first product for automated valuation."
+                        )
+                      : tr("Coba ubah kata kunci pencarian.", "Try adjusting your search.")
+                  }
+                  actionLabel={
+                    items.length === 0
+                      ? tr("+ Tambah Barang Pertama", "+ Add First Item")
+                      : undefined
+                  }
+                  onAction={() => {
+                    setEditingItem(null);
+                    setModalOpen(true);
+                  }}
+                />
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const isLow =
+                  item.is_inventoried &&
+                  item.min_stock_level > 0 &&
+                  item.quantity_on_hand <= item.min_stock_level;
+                return (
+                  <div
+                    key={`m-${item.id}`}
+                    onClick={() => setInspectingItem(item)}
+                    className={`bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform ${
+                      !item.is_active ? "opacity-60" : ""
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-financial text-xs font-bold text-[#0F172A]">
+                            {item.item_code}
+                          </span>
+                          {item.is_inventoried ? (
+                            <span
+                              className={`font-financial text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                                isLow
+                                  ? "bg-amber-50 text-[#D97706]"
+                                  : "bg-emerald-50 text-[#059669]"
+                              }`}
+                            >
+                              {isLow && <AlertTriangle className="w-2.5 h-2.5" />}
+                              {formatQty(item.quantity_on_hand)} {item.unit}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">Non-Stock</span>
+                          )}
+                        </div>
+                        <p className="text-sm font-bold text-[#0F172A] mt-1 truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-[11px] font-financial text-slate-400 mt-0.5">
+                          Sell: {formatMoney(item.standard_sell_price, currencyCode)}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-financial text-xs font-bold text-[#0F172A]">
+                          {item.is_inventoried
+                            ? formatMoney(item.total_value, currencyCode)
+                            : "—"}
+                        </p>
+                        {item.is_inventoried && (
+                          <p className="font-financial text-[10px] text-slate-400 mt-0.5">
+                            Avg {formatMoney(item.average_cost, currencyCode)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>

@@ -130,6 +130,8 @@ pub fn run() {
             commands::fiscal_commands::preview_year_end_closing,
             commands::fiscal_commands::close_fiscal_year,
             commands::fiscal_commands::get_database_info,
+            commands::fiscal_commands::get_platform_storage_info,
+            commands::fiscal_commands::list_local_backups,
             commands::fiscal_commands::backup_database,
             commands::fiscal_commands::restore_database,
             commands::fiscal_commands::switch_company_file,
@@ -2449,5 +2451,18 @@ mod tests {
         // Closing journal itself cannot be voided, and locked period blocks backdated entries
         assert!(void_journal(&mut conn, closed.closing_journal_id).is_err());
         assert!(account_repo::save_opening_balances(&mut conn, vec![]).is_err());
+    }
+
+    #[test]
+    fn mobile_uri_and_path_traversal_guards_reject_unsafe_paths() {
+        use std::path::Path;
+        assert!(db::is_content_uri("content://com.android.providers.downloads/document/1"));
+        assert!(db::is_content_uri("CONTENT://example/item"));
+        assert!(!db::is_content_uri("/data/user/0/com.veloledger.app/files/backup.vlb"));
+
+        assert!(db::validate_safe_file_path(Path::new("")).is_err());
+        assert!(db::validate_safe_file_path(Path::new("content://authority/doc/12")).is_err());
+        assert!(db::validate_safe_file_path(Path::new("../secret.sqlite")).is_err());
+        assert!(db::validate_safe_file_path(Path::new("backups/VeloLedger_2026.vlb")).is_ok());
     }
 }

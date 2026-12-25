@@ -121,7 +121,100 @@ export function SalesRegisterPanel({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="bento-card p-6">
+            <EmptyState
+              icon={TrendingUp}
+              title={tr("Belum Ada Transaksi Penjualan", "No Sales Documents Found")}
+              description={tr(
+                "Buat faktur penjualan, penawaran, atau pesanan pelanggan pertama Anda.",
+                "Create your first sales invoice, quote, or order."
+              )}
+              actionLabel={onCreateNew ? tr("+ Buat Faktur Pertama", "+ Create First Invoice") : undefined}
+              onAction={onCreateNew}
+            />
+          </div>
+        ) : (
+          filtered.map((s) => {
+            const balanceDue =
+              s.doc_type === "Invoice" ? Math.max(0, s.total_amount - s.amount_paid) : 0;
+            return (
+              <div
+                key={`m-${s.id}`}
+                onClick={() => handleOpenDetail(s.id, "document")}
+                className="bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-financial text-xs font-bold text-[#0F172A]">
+                        {s.invoice_no}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                        {s.doc_type}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          s.status === "Paid" || s.status === "Closed"
+                            ? "bg-emerald-50 text-[#10B981]"
+                            : s.status === "Void"
+                              ? "bg-rose-50 text-[#E11D48]"
+                              : "bg-amber-50 text-[#D97706]"
+                        }`}
+                      >
+                        {s.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-[#0F172A] mt-1 truncate">{s.card_name}</p>
+                    <p className="text-[11px] font-financial text-slate-400 mt-0.5">{s.date}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-financial text-xs font-bold text-[#0F172A]">
+                      {formatMoney(s.total_amount, currencyCode)}
+                    </p>
+                    {balanceDue > 0 && (
+                      <p className="font-financial text-[10px] font-semibold text-[#D97706] mt-0.5">
+                        Due {formatMoney(balanceDue, currencyCode)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {((s.doc_type === "Quote" || s.doc_type === "Order") ||
+                  (s.doc_type === "Invoice" && s.status === "Open")) && (
+                  <div
+                    className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(s.doc_type === "Quote" || s.doc_type === "Order") && (
+                      <button
+                        disabled={convertingId === s.id}
+                        onClick={() => handleConvert(s)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#10B981] text-white text-[11px] font-semibold disabled:opacity-50"
+                      >
+                        <ArrowRightCircle className="w-3.5 h-3.5" />
+                        Convert to Invoice
+                      </button>
+                    )}
+                    {s.doc_type === "Invoice" && s.status === "Open" && (
+                      <button
+                        onClick={() => onReceivePaymentFor(s.card_id)}
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-50 text-[#059669] border border-emerald-200 text-[11px] font-semibold"
+                      >
+                        <Wallet className="w-3.5 h-3.5" />
+                        Receive Payment
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>

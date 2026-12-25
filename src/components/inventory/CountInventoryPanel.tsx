@@ -211,6 +211,7 @@ export function CountInventoryPanel({
                       <td className="py-2.5 px-3">
                         <input
                           type="number"
+                          inputMode="decimal"
                           step="any"
                           min={0}
                           value={raw}

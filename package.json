@@ -8,7 +8,14 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "desktop:build": "tauri build",
+    "android:init": "tauri android init",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build --apk",
+    "android:aab": "tauri android build --aab",
+    "ios:init": "tauri ios init",
+    "ios:build": "tauri ios build --export-method app-store-connect"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",

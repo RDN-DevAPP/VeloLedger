@@ -402,6 +402,7 @@ export function ItemModal({
                 </label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   min={0}
                   value={minStock}

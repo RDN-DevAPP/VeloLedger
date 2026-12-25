@@ -1207,3 +1207,17 @@ export interface DatabaseInfo {
   db_path: string;
   size_bytes: number;
 }
+
+export interface LocalBackupFile {
+  file_name: string;
+  file_path: string;
+  size_bytes: number;
+  modified_at: string;
+}
+
+export interface PlatformStorageInfo {
+  platform: string;
+  is_mobile: boolean;
+  backup_dir: string;
+  export_dir: string;
+}

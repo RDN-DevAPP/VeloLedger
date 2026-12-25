@@ -71,7 +71,7 @@ export function LoginScreen({ companyName, onAuthenticated }: LoginScreenProps) 
   };
 
   return (
-    <div className="min-h-screen bg-[#090E1A] flex items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-[#090E1A] flex items-center justify-center p-4 sm:p-6 safe-pt safe-pb relative overflow-hidden">
       <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#10B981]/10 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#D97706]/10 blur-3xl pointer-events-none" />
 

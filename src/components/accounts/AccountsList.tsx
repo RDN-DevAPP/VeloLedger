@@ -163,8 +163,115 @@ export function AccountsList({
         </button>
       </div>
 
-      {/* Hierarchical Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+      {/* Mobile Stacked Bento Cards */}
+      <div className="md:hidden space-y-2.5">
+        {visibleNodes.length === 0 ? (
+          <div className="bento-card p-8 text-center text-sm text-slate-400">
+            No accounts match your filter.
+          </div>
+        ) : (
+          visibleNodes.map((node) => {
+            const { account, hasChildren, rollupCurrentBalance } = node;
+            const isHeader = account.account_type === "Header";
+            const isLinked = linkedAccountIds.has(account.id);
+            const cannotDelete = account.is_locked || isLinked || hasChildren;
+            return (
+              <div
+                key={`m-${account.id}`}
+                onClick={() => onEdit(account)}
+                className={`bento-card p-3.5 cursor-pointer active:scale-[0.99] transition-transform ${
+                  isHeader ? "bg-slate-50/90" : ""
+                } ${!account.is_active ? "opacity-60" : ""}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-financial text-xs font-bold text-[#0F172A]">
+                        {account.code}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                          account.is_active
+                            ? "bg-emerald-50 text-[#059669]"
+                            : "bg-slate-100 text-slate-400"
+                        }`}
+                      >
+                        {account.is_active ? "Active" : "Inactive"}
+                      </span>
+                      {isHeader && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0F172A]/10 text-[#0F172A]">
+                          Header
+                        </span>
+                      )}
+                      {account.is_locked && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-[#D97706]">
+                          System
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className={`text-sm mt-1 truncate ${
+                        isHeader ? "font-bold text-[#0F172A]" : "font-medium text-slate-700"
+                      }`}
+                    >
+                      {account.name}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {isHeader ? account.classification : account.sub_type || account.classification}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p
+                      className={`font-financial text-xs font-bold ${
+                        isHeader
+                          ? "text-[#0F172A]"
+                          : rollupCurrentBalance > 0
+                            ? "text-[#059669]"
+                            : rollupCurrentBalance < 0
+                              ? "text-rose-600"
+                              : "text-slate-500"
+                      }`}
+                    >
+                      {formatMoney(rollupCurrentBalance, currencyCode)}
+                    </p>
+                    <div
+                      className="flex items-center justify-end gap-1 mt-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        onClick={() => onEdit(account)}
+                        className="p-2 rounded-lg text-slate-400 hover:bg-slate-100"
+                        aria-label="Edit"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => onToggleActive(account)}
+                        disabled={account.is_locked || (account.is_active && isLinked)}
+                        className="p-2 rounded-lg text-slate-400 hover:bg-amber-50 disabled:opacity-30"
+                        aria-label="Toggle active"
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => onDelete(account)}
+                        disabled={cannotDelete}
+                        className="p-2 rounded-lg text-slate-400 hover:bg-rose-50 disabled:opacity-30"
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Hierarchical Table (Tablet & Desktop) */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>

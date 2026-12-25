@@ -1,4 +1,5 @@
-use crate::db::Database;
+use crate::commands::fiscal_commands::resolve_export_dir;
+use crate::db::{validate_safe_file_path, Database};
 use crate::error::AppResult;
 use crate::models::{
     AgingReport, BalanceSheetReport, CashFlowReport, CompanyAuditReport, ExportReportRequest,
@@ -7,7 +8,8 @@ use crate::models::{
 };
 use crate::reports::{engine, export};
 use crate::security::{require_permission, Permission, SessionState};
-use tauri::State;
+use std::path::Path;
+use tauri::{AppHandle, State};
 
 #[tauri::command]
 pub fn get_trial_balance(
@@ -147,9 +149,39 @@ pub fn get_todo_list(
 
 #[tauri::command]
 pub fn export_report_file(
+    app: AppHandle,
     session: State<'_, SessionState>,
-    request: ExportReportRequest,
+    mut request: ExportReportRequest,
 ) -> AppResult<String> {
     require_permission(&session, Permission::ReadBasic)?;
+    let raw_path = request.file_path.trim().to_string();
+    let fmt = if request.format.trim().eq_ignore_ascii_case("csv") {
+        "csv"
+    } else {
+        "xlsx"
+    };
+
+    if raw_path.is_empty() {
+        let export_dir = resolve_export_dir(&app)?;
+        let safe_slug: String = request
+            .report_title
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect();
+        let file_name = format!("VeloLedger_{}.{}", safe_slug.trim_matches('_'), fmt);
+        request.file_path = export_dir.join(file_name).to_string_lossy().to_string();
+    } else {
+        let candidate = Path::new(&raw_path);
+        validate_safe_file_path(candidate)?;
+        // Bare filenames (e.g. from mobile fallback) are resolved inside the sandbox export folder
+        let is_bare_filename = candidate.components().count() == 1
+            && !raw_path.contains('/')
+            && !raw_path.contains('\\');
+        if is_bare_filename {
+            let export_dir = resolve_export_dir(&app)?;
+            request.file_path = export_dir.join(candidate).to_string_lossy().to_string();
+        }
+    }
+
     export::export_report_file(request)
 }
