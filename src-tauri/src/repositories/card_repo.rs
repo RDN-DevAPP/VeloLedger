@@ -129,28 +129,49 @@ pub fn create_card(conn: &Connection, req: CreateCardRequest) -> AppResult<Card>
     let created_at = Utc::now().to_rfc3339();
     let is_active = req.is_active.unwrap_or(true);
 
-    conn.execute(
-        "INSERT INTO cards (
-            card_code, card_type, name, phone, email, address, npwp,
-            credit_limit, payment_terms_days, is_active, created_at
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-        params![
-            card_code,
-            req.card_type,
-            name,
-            req.phone.trim(),
-            req.email.trim(),
-            req.address.trim(),
-            req.npwp.trim(),
-            req.credit_limit,
-            req.payment_terms_days,
-            if is_active { 1 } else { 0 },
-            created_at
-        ],
-    )?;
+    let mut sync_req = req.clone();
+    sync_req.card_code = card_code.clone();
 
-    let id = conn.last_insert_rowid();
-    get_card_by_id(conn, id)
+    conn.execute_batch("SAVEPOINT sp_sync_create_card;")?;
+    let res = (|| -> AppResult<i64> {
+        conn.execute(
+            "INSERT INTO cards (
+                card_code, card_type, name, phone, email, address, npwp,
+                credit_limit, payment_terms_days, is_active, created_at
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            params![
+                card_code,
+                req.card_type,
+                name,
+                req.phone.trim(),
+                req.email.trim(),
+                req.address.trim(),
+                req.npwp.trim(),
+                req.credit_limit,
+                req.payment_terms_days,
+                if is_active { 1 } else { 0 },
+                created_at
+            ],
+        )?;
+        let id = conn.last_insert_rowid();
+        crate::sync::outbox::capture_mutation_on_conn(
+            conn,
+            &card_code,
+            &crate::sync::outbox::SyncMutationPayload::CreateCard(sync_req),
+        )?;
+        Ok(id)
+    })();
+
+    match res {
+        Ok(id) => {
+            conn.execute_batch("RELEASE SAVEPOINT sp_sync_create_card;")?;
+            get_card_by_id(conn, id)
+        }
+        Err(err) => {
+            let _ = conn.execute_batch("ROLLBACK TO SAVEPOINT sp_sync_create_card; RELEASE SAVEPOINT sp_sync_create_card;");
+            Err(err)
+        }
+    }
 }
 
 pub fn update_card(conn: &Connection, req: UpdateCardRequest) -> AppResult<Card> {

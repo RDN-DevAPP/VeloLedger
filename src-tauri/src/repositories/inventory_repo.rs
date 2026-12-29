@@ -528,6 +528,7 @@ pub fn adjust_inventory(
     conn: &mut Connection,
     req: AdjustInventoryRequest,
 ) -> AppResult<JournalEntry> {
+    let sync_req = req.clone();
     validate_date(&req.date)?;
     let mov_type = match req.movement_type.as_str() {
         "StockOpname" => "StockOpname",
@@ -681,6 +682,11 @@ pub fn adjust_inventory(
     };
 
     insert_movements_tx(&tx, &pending_movements, Some(entry.id))?;
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &entry.journal_no,
+        &crate::sync::outbox::SyncMutationPayload::AdjustInventory(sync_req),
+    )?;
     tx.commit()?;
     Ok(entry)
 }

@@ -1,5 +1,7 @@
 use crate::error::AppResult;
-use rusqlite::Connection;
+use chrono::Utc;
+use rusqlite::{params, Connection};
+use uuid::Uuid;
 
 const SCHEMA_V1: &str = r#"
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -129,6 +131,7 @@ fn table_has_column(conn: &Connection, table: &str, column: &str) -> AppResult<b
         "journal_lines" => "PRAGMA table_info(journal_lines)",
         "sales" => "PRAGMA table_info(sales)",
         "purchases" => "PRAGMA table_info(purchases)",
+        "sync_config" => "PRAGMA table_info(sync_config)",
         other => {
             return Err(crate::error::AppError::Internal(format!(
                 "Unsupported migration table inspection '{}'",
@@ -268,6 +271,31 @@ pub fn run_migrations(conn: &Connection) -> AppResult<()> {
 
     conn.execute(
         "INSERT OR IGNORE INTO schema_migrations (version) VALUES (4)",
+        [],
+    )?;
+
+    // Sync Stage 1 & 2: Decentralized Hub-and-Spoke Sync schema
+    conn.execute_batch(SCHEMA_V5)?;
+    ensure_column(
+        conn,
+        "sync_config",
+        "fallback_urls",
+        "ALTER TABLE sync_config ADD COLUMN fallback_urls TEXT;",
+    )?;
+
+    let device_id = Uuid::new_v4().to_string();
+    let now = Utc::now().to_rfc3339();
+    conn.execute(
+        "INSERT OR IGNORE INTO sync_config (
+            id, mode, server_id, device_id, device_prefix,
+            server_url, listen_port, auth_token_hash, client_bearer_token,
+            last_synced_seq, updated_at
+        ) VALUES (1, 'standalone', '', ?1, 'ADM', NULL, 8787, NULL, NULL, 0, ?2)",
+        params![device_id, now],
+    )?;
+
+    conn.execute(
+        "INSERT OR IGNORE INTO schema_migrations (version) VALUES (5)",
         [],
     )?;
 
@@ -471,4 +499,74 @@ CREATE TABLE IF NOT EXISTS fiscal_locks (
 );
 
 CREATE INDEX IF NOT EXISTS idx_fiscal_locks_date ON fiscal_locks(lock_date DESC);
+"#;
+
+const SCHEMA_V5: &str = r#"
+CREATE TABLE IF NOT EXISTS sync_config (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    mode TEXT NOT NULL DEFAULT 'standalone' CHECK (mode IN ('standalone', 'admin_server', 'client')),
+    server_id TEXT NOT NULL DEFAULT '',
+    device_id TEXT NOT NULL DEFAULT '',
+    device_prefix TEXT NOT NULL DEFAULT 'ADM',
+    server_url TEXT,
+    listen_port INTEGER NOT NULL DEFAULT 8787 CHECK (listen_port BETWEEN 1 AND 65535),
+    auth_token_hash TEXT,
+    client_bearer_token TEXT,
+    last_synced_seq INTEGER NOT NULL DEFAULT 0 CHECK (last_synced_seq >= 0),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS sync_devices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    device_id TEXT NOT NULL UNIQUE,
+    device_name TEXT NOT NULL,
+    os_platform TEXT NOT NULL CHECK (os_platform IN ('windows', 'macos', 'linux', 'android', 'ios')),
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    device_prefix TEXT NOT NULL UNIQUE,
+    token_hash TEXT NOT NULL,
+    is_revoked INTEGER NOT NULL DEFAULT 0 CHECK (is_revoked IN (0, 1)),
+    last_seen_at TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_devices_token_hash ON sync_devices(token_hash);
+CREATE INDEX IF NOT EXISTS idx_sync_devices_user_id ON sync_devices(user_id);
+
+CREATE TABLE IF NOT EXISTS sync_pairing_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code_hash TEXT NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_by_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_pairing_tokens_expires_at ON sync_pairing_tokens(expires_at);
+
+CREATE TABLE IF NOT EXISTS sync_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_uuid TEXT NOT NULL UNIQUE,
+    entity_type TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'synced', 'rejected')),
+    error_message TEXT,
+    created_at TEXT NOT NULL,
+    synced_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_outbox_status ON sync_outbox(status, created_at);
+
+CREATE TABLE IF NOT EXISTS sync_changelog (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_uuid TEXT NOT NULL UNIQUE,
+    origin_device_id TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_changelog_origin ON sync_changelog(origin_device_id);
+CREATE INDEX IF NOT EXISTS idx_sync_changelog_entity ON sync_changelog(entity_type, entity_id);
 "#;

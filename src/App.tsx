@@ -407,6 +407,7 @@ export function App() {
       <>
         <LoginScreen
           companyName={company?.name}
+          onPaired={bootstrap}
           onAuthenticated={async (user) => {
             setCurrentUser(user);
             const active = await api.getActiveCompany();
@@ -473,6 +474,12 @@ export function App() {
           onOpenFindTransactions={() => setFindTxOpen(true)}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           onLogout={handleLogout}
+          onSyncedData={refreshLedgerData}
+          onOpenSyncSettings={() => {
+            setActiveModule("settings");
+            setSettingsSubTab("sync");
+          }}
+          onNotify={notify}
         />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 lg:p-6 pb-24 lg:pb-6">

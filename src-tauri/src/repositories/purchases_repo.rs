@@ -348,6 +348,7 @@ pub fn create_purchase(
     conn: &mut Connection,
     req: CreatePurchaseRequest,
 ) -> AppResult<PurchaseDetail> {
+    let mut sync_req = req.clone();
     validate_date(&req.date)?;
     check_period_lock(conn, &req.date)?;
     let prefix = purchase_prefix(&req.doc_type)?;
@@ -511,6 +512,12 @@ pub fn create_purchase(
         )?;
     }
 
+    sync_req.bill_no = Some(bill_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &bill_no,
+        &crate::sync::outbox::SyncMutationPayload::CreatePurchase(sync_req),
+    )?;
     tx.commit()?;
     get_purchase_detail(conn, purchase_id)
 }

@@ -1,20 +1,23 @@
 import { useState } from "react";
-import { Lock, User as UserIcon, KeyRound, ArrowRight, AlertCircle } from "lucide-react";
+import { Lock, User as UserIcon, KeyRound, ArrowRight, AlertCircle, Link2 } from "lucide-react";
 import { api, extractErrorMessage } from "../../lib/api";
 import { LanguageToggle, useI18n } from "../../lib/i18n";
+import { PairingModal } from "../PairingModal";
 import type { User } from "../../types/accounting";
 
 interface LoginScreenProps {
   companyName?: string | null;
   onAuthenticated: (user: User) => void;
+  onPaired?: () => Promise<void> | void;
 }
 
-export function LoginScreen({ companyName, onAuthenticated }: LoginScreenProps) {
+export function LoginScreen({ companyName, onAuthenticated, onPaired }: LoginScreenProps) {
   const { t, tr } = useI18n();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pairingOpen, setPairingOpen] = useState(false);
 
   const [pendingUser, setPendingUser] = useState<User | null>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -158,6 +161,17 @@ export function LoginScreen({ companyName, onAuthenticated }: LoginScreenProps) 
                   {submitting ? t("login.submitting") : t("login.submit")}
                   <ArrowRight className="w-4 h-4" />
                 </button>
+
+                <div className="pt-2 border-t border-slate-100 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setPairingOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#10B981] transition-colors"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    {tr("Hubungkan ke Server Admin", "Connect to Admin Server")}
+                  </button>
+                </div>
               </form>
             ) : (
               <form onSubmit={handleChangePassword} className="space-y-4">
@@ -227,6 +241,16 @@ export function LoginScreen({ companyName, onAuthenticated }: LoginScreenProps) 
           © 2026 RDN-devApp. All rights reserved.
         </p>
       </div>
+
+      <PairingModal
+        open={pairingOpen}
+        onClose={() => setPairingOpen(false)}
+        onPaired={async () => {
+          if (onPaired) {
+            await onPaired();
+          }
+        }}
+      />
     </div>
   );
 }

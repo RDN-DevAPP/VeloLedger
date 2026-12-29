@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { roleBadgeClasses } from "../../lib/rbac";
 import { LanguageToggle, useI18n, type TranslationKey } from "../../lib/i18n";
+import { SyncStatusPill } from "../SyncStatusPill";
 import type { Company, NavModule, User } from "../../types/accounting";
 
 interface TopBarProps {
@@ -22,6 +23,9 @@ interface TopBarProps {
   onOpenFindTransactions: () => void;
   onOpenShortcuts: () => void;
   onLogout: () => void;
+  onSyncedData?: () => Promise<void> | void;
+  onOpenSyncSettings?: () => void;
+  onNotify?: (type: "success" | "error" | "warning", title: string, description?: string) => void;
 }
 
 const MODULE_TITLE_KEYS: Record<NavModule, TranslationKey> = {
@@ -46,6 +50,9 @@ export function TopBar({
   onOpenFindTransactions,
   onOpenShortcuts,
   onLogout,
+  onSyncedData,
+  onOpenSyncSettings,
+  onNotify,
 }: TopBarProps) {
   const { t, tr } = useI18n();
   const activeTitle = t(MODULE_TITLE_KEYS[activeModule]);
@@ -98,8 +105,14 @@ export function TopBar({
           </button>
         </div>
 
-        {/* Right: Utilities + User Role Badge */}
+        {/* Right: Live Sync Pill + Utilities + User Role Badge */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <SyncStatusPill
+            onSyncedData={onSyncedData}
+            onOpenSyncSettings={onOpenSyncSettings}
+            onNotify={onNotify}
+          />
+
           <button
             onClick={onOpenSearch}
             title={tr("Pencarian Cepat (Ctrl+K)", "Quick Search (Ctrl+K)")}

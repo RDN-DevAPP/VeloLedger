@@ -51,7 +51,7 @@ pub struct SaleDetail {
     pub lines: Vec<SaleLine>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SaleLineInput {
     pub item_id: Option<i64>,
     pub account_id: Option<i64>,
@@ -62,7 +62,7 @@ pub struct SaleLineInput {
     pub tax_code_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreateSaleRequest {
     pub invoice_no: Option<String>,
     pub card_id: i64,

@@ -28,7 +28,7 @@ pub struct JournalLine {
     pub reconciliation_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JournalLineInput {
     pub account_id: i64,
     pub debit: i64,
@@ -39,7 +39,7 @@ pub struct JournalLineInput {
     pub auto_split_tax: bool,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordJournalEntryRequest {
     pub journal_no: Option<String>,
     pub date: String,

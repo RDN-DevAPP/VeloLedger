@@ -81,7 +81,7 @@ pub struct InventoryMovement {
     pub journal_no: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InventoryAdjustmentLineInput {
     pub item_id: i64,
     /// Positive for surplus/stock-in, negative for shrinkage/stock-out.
@@ -92,7 +92,7 @@ pub struct InventoryAdjustmentLineInput {
     pub line_memo: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdjustInventoryRequest {
     pub date: String,
     pub reference_no: String,

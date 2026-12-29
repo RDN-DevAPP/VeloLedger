@@ -19,7 +19,7 @@ pub struct Card {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreateCardRequest {
     pub card_code: String,
     pub card_type: String,

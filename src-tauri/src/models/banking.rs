@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BankingAllocationLine {
     pub account_id: i64,
     /// Allocation amount in integer minor units (tax-exclusive or tax-inclusive depending on request flag).
@@ -9,7 +9,7 @@ pub struct BankingAllocationLine {
     pub line_memo: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpendMoneyRequest {
     pub pay_from_account_id: i64,
     pub card_id: Option<i64>,
@@ -21,7 +21,7 @@ pub struct SpendMoneyRequest {
     pub lines: Vec<BankingAllocationLine>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReceiveMoneyRequest {
     pub deposit_to_account_id: i64,
     pub card_id: Option<i64>,
@@ -33,7 +33,7 @@ pub struct ReceiveMoneyRequest {
     pub lines: Vec<BankingAllocationLine>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TransferMoneyRequest {
     pub from_account_id: i64,
     pub to_account_id: i64,

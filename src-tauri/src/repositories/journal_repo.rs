@@ -1,6 +1,5 @@
 use crate::accounting::engine::{
-    next_document_number, post_journal, split_tax_integer, void_journal, PostJournalPayload,
-    PostingLine,
+    next_document_number, split_tax_integer, void_journal, PostJournalPayload, PostingLine,
 };
 use crate::error::{AppError, AppResult};
 use crate::models::{
@@ -23,6 +22,7 @@ pub fn record_journal_entry(
         ));
     }
 
+    let mut sync_req = req.clone();
     let mut posting_lines: Vec<PostingLine> = Vec::with_capacity(req.lines.len() + 2);
 
     for line in req.lines {
@@ -109,8 +109,9 @@ pub fn record_journal_entry(
         });
     }
 
-    post_journal(
-        conn,
+    let tx = conn.transaction()?;
+    let entry = crate::accounting::engine::post_journal_tx(
+        &tx,
         PostJournalPayload {
             journal_no: req.journal_no,
             number_prefix: "GJ".to_string(),
@@ -121,7 +122,15 @@ pub fn record_journal_entry(
             card_id: req.card_id,
             lines: posting_lines,
         },
-    )
+    )?;
+    sync_req.journal_no = Some(entry.journal_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &entry.journal_no,
+        &crate::sync::outbox::SyncMutationPayload::RecordJournal(sync_req),
+    )?;
+    tx.commit()?;
+    Ok(entry)
 }
 
 pub fn list_journal_entries(

@@ -62,6 +62,7 @@ pub fn record_customer_payment(
     conn: &mut Connection,
     req: RecordPaymentRequest,
 ) -> AppResult<Payment> {
+    let mut sync_req = req.clone();
     validate_date(&req.date)?;
     let allocations: Vec<_> = req
         .allocations
@@ -198,6 +199,12 @@ pub fn record_customer_payment(
         )?;
     }
 
+    sync_req.payment_no = Some(payment_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &payment_no,
+        &crate::sync::outbox::SyncMutationPayload::RecordCustomerPayment(sync_req),
+    )?;
     tx.commit()?;
 
     let payment = conn.query_row(
@@ -233,6 +240,7 @@ pub fn record_supplier_payment(
     conn: &mut Connection,
     req: RecordPaymentRequest,
 ) -> AppResult<Payment> {
+    let mut sync_req = req.clone();
     validate_date(&req.date)?;
     let allocations: Vec<_> = req
         .allocations
@@ -369,6 +377,12 @@ pub fn record_supplier_payment(
         )?;
     }
 
+    sync_req.payment_no = Some(payment_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &payment_no,
+        &crate::sync::outbox::SyncMutationPayload::RecordSupplierPayment(sync_req),
+    )?;
     tx.commit()?;
 
     let payment = conn.query_row(

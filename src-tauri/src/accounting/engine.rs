@@ -208,7 +208,9 @@ pub enum SequenceTarget {
     Payments,
 }
 
-/// Generates the next sequential number in a whitelisted table matching `{PREFIX}-{YYYY}-NNNN`.
+/// Generates the next sequential number in a whitelisted table.
+/// - In `standalone` / `admin_server` mode: `{PREFIX}-{YYYY}-NNNN`
+/// - In `client` mode: `{PREFIX}-{DEVICE_PREFIX}-NNNN` (anti-collision offline numbering)
 pub fn next_sequence_in_table(
     conn: &Connection,
     target: SequenceTarget,
@@ -216,9 +218,25 @@ pub fn next_sequence_in_table(
     date: &str,
 ) -> AppResult<String> {
     let clean_prefix = prefix.trim().to_uppercase();
-    let year = extract_year(date);
-    let pattern = format!("{}-{}-%", clean_prefix, year);
-    let prefix_head = format!("{}-{}-", clean_prefix, year);
+    let client_prefix: Option<String> = conn
+        .query_row(
+            "SELECT mode, device_prefix FROM sync_config WHERE id = 1",
+            [],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+        )
+        .optional()?
+        .and_then(|(mode, dev_prefix)| {
+            let trimmed = dev_prefix.trim().to_ascii_uppercase();
+            if mode == "client" && !trimmed.is_empty() {
+                Some(trimmed)
+            } else {
+                None
+            }
+        });
+
+    let segment = client_prefix.unwrap_or_else(|| extract_year(date));
+    let pattern = format!("{}-{}-%", clean_prefix, segment);
+    let prefix_head = format!("{}-{}-", clean_prefix, segment);
 
     let sql = match target {
         SequenceTarget::JournalEntries => {
@@ -244,7 +262,7 @@ pub fn next_sequence_in_table(
         }
     }
 
-    Ok(format!("{}-{}-{:04}", clean_prefix, year, max_seq + 1))
+    Ok(format!("{}-{}-{:04}", clean_prefix, segment, max_seq + 1))
 }
 
 /// Generates the next sequential document number in `journal_entries`, e.g. `GJ-2026-0001`.
@@ -488,6 +506,7 @@ pub fn post_journal_tx(
 }
 
 /// Standalone atomic wrapper around `post_journal_tx`.
+#[allow(dead_code)]
 pub fn post_journal(conn: &mut Connection, payload: PostJournalPayload) -> AppResult<JournalEntry> {
     let tx = conn.transaction()?;
     let entry = post_journal_tx(&tx, payload)?;

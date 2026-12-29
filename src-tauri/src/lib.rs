@@ -6,9 +6,12 @@ mod models;
 mod reports;
 mod repositories;
 mod security;
+mod sync;
 
 use db::Database;
 use security::{ensure_default_admin, SessionState};
+use sync::server::AdminServerState;
+use sync::worker::{spawn_background_sync_worker, SyncWorkerState};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -30,8 +33,16 @@ pub fn run() {
                 ensure_default_admin(&conn)
                     .map_err(|e| format!("Failed to initialize default admin user: {e}"))?;
             }
+            let worker_state = SyncWorkerState::new();
+            spawn_background_sync_worker(
+                app.handle().clone(),
+                database.clone(),
+                worker_state.clone(),
+            );
             app.manage(database);
             app.manage(SessionState::new());
+            app.manage(AdminServerState::new());
+            app.manage(worker_state);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -135,6 +146,20 @@ pub fn run() {
             commands::fiscal_commands::backup_database,
             commands::fiscal_commands::restore_database,
             commands::fiscal_commands::switch_company_file,
+            // Sync Stage 1 & 2 — Embedded Admin Server, One-Time Pairing, Outbox & Delta Sync
+            commands::sync_commands::enable_admin_server,
+            commands::sync_commands::stop_admin_server,
+            commands::sync_commands::get_sync_status,
+            commands::sync_commands::generate_pairing_token,
+            commands::sync_commands::list_paired_devices,
+            commands::sync_commands::revoke_paired_device,
+            commands::sync_commands::pair_with_admin_server,
+            commands::sync_commands::sync_initial_snapshot,
+            commands::sync_commands::trigger_sync_now,
+            commands::sync_commands::get_outbox_summary,
+            commands::sync_commands::retry_rejected_outbox_item,
+            commands::sync_commands::discard_rejected_outbox_item,
+            commands::sync_commands::get_sync_worker_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running VeloLedger application");

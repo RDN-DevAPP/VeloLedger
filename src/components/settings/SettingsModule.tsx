@@ -9,6 +9,7 @@ import {
   CalendarCheck2,
   Users,
   ScrollText,
+  RefreshCw,
 } from "lucide-react";
 import { TaxCodesPanel } from "./TaxCodesPanel";
 import { LinkedAccountsPanel } from "./LinkedAccountsPanel";
@@ -19,6 +20,7 @@ import { BackupRestorePanel } from "./BackupRestorePanel";
 import { YearEndClosingPanel } from "./YearEndClosingPanel";
 import { UsersPanel } from "./UsersPanel";
 import { AuditTrailPanel } from "./AuditTrailPanel";
+import { SyncSettingsPage } from "../../pages/SyncSettingsPage";
 import { isAdmin } from "../../lib/rbac";
 import { useI18n } from "../../lib/i18n";
 import type { Account, Company, Currency, LinkedAccount, TaxCode, User } from "../../types/accounting";
@@ -32,7 +34,8 @@ export type SettingsTab =
   | "backup"
   | "year-end"
   | "users"
-  | "audit-trail";
+  | "audit-trail"
+  | "sync";
 
 interface SettingsModuleProps {
   company: Company;
@@ -104,6 +107,7 @@ export function SettingsModule({
           {tabButton("linked-accounts", t("settings.tabLinked"), Link2, "text-[#10B981]")}
           {tabButton("currencies", t("settings.tabCurrencies"), Coins, "text-[#D97706]")}
           {tabButton("auditor", t("settings.tabAuditor"), ShieldCheck, "text-[#10B981]")}
+          {tabButton("sync", tr("Sinkronisasi & Server", "Sync & Server"), RefreshCw, "text-[#10B981]")}
           {admin && tabButton("company", t("settings.tabCompany"), Building2, "text-[#0F172A]")}
           {admin && tabButton("backup", t("settings.tabBackup"), Database, "text-[#10B981]")}
           {admin && tabButton("year-end", t("settings.tabYearEnd"), CalendarCheck2, "text-[#D97706]")}
@@ -151,6 +155,14 @@ export function SettingsModule({
         <CompanyDataAuditor currencyCode={company.currency_code} onNotify={onNotify} />
       )}
 
+      {tab === "sync" && (
+        <SyncSettingsPage
+          currentUser={currentUser}
+          onRefreshData={onDatabaseReloaded}
+          onNotify={onNotify}
+        />
+      )}
+
       {tab === "backup" && admin && (
         <BackupRestorePanel onDatabaseReloaded={onDatabaseReloaded} onNotify={onNotify} />
       )}
@@ -176,7 +188,7 @@ export function SettingsModule({
             alt="VeloLedger"
             className="w-5 h-5 object-contain rounded"
           />
-          <span className="font-bold text-[#0F172A]">VeloLedger v1.1.1</span>
+          <span className="font-bold text-[#0F172A]">VeloLedger v1.2.0</span>
           <span className="text-slate-300">·</span>
           <span>{tr("Akuntansi Lintas Platform Offline-First", "Offline-First Cross-Platform Accounting")}</span>
         </div>

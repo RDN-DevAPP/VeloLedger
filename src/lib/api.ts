@@ -1,5 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  AdminServerStatus,
+  ClientPairResult,
+  GeneratePairingTokenRequest,
+  OutboxSummary,
+  PairWithServerRequest,
+  PairedDeviceInfo,
+  PairingTokenResult,
+  SyncCycleResult,
+  SyncStatus,
+  SyncWorkerStatusEvent,
+} from "../types/sync";
+import type {
   Account,
   AdjustInventoryRequest,
   AgingReport,
@@ -288,4 +300,31 @@ export const api = {
     callBackend<RestoreResult>("restore_database", { srcPath }),
   switchCompanyFile: (filePath: string) =>
     callBackend<DatabaseInfo>("switch_company_file", { filePath }),
+
+  // Decentralized Hub-and-Spoke Sync (Stages 1-3)
+  enableAdminServer: (port?: number | null, publicUrl?: string | null) =>
+    callBackend<AdminServerStatus>("enable_admin_server", {
+      port: port ?? null,
+      publicUrl: publicUrl ?? null,
+    }),
+  stopAdminServer: () => callBackend<AdminServerStatus>("stop_admin_server"),
+  getSyncStatus: () => callBackend<SyncStatus>("get_sync_status"),
+  generatePairingToken: (request?: GeneratePairingTokenRequest | null) =>
+    callBackend<PairingTokenResult>("generate_pairing_token", {
+      request: request ?? null,
+    }),
+  listPairedDevices: () => callBackend<PairedDeviceInfo[]>("list_paired_devices"),
+  revokePairedDevice: (deviceId: string) =>
+    callBackend<void>("revoke_paired_device", { deviceId }),
+  pairWithAdminServer: (request: PairWithServerRequest) =>
+    callBackend<ClientPairResult>("pair_with_admin_server", { request }),
+  syncInitialSnapshot: () => callBackend<number>("sync_initial_snapshot"),
+  triggerSyncNow: () => callBackend<SyncCycleResult>("trigger_sync_now"),
+  getOutboxSummary: () => callBackend<OutboxSummary>("get_outbox_summary"),
+  retryRejectedOutboxItem: (eventUuid: string) =>
+    callBackend<void>("retry_rejected_outbox_item", { eventUuid }),
+  discardRejectedOutboxItem: (eventUuid: string) =>
+    callBackend<void>("discard_rejected_outbox_item", { eventUuid }),
+  getSyncWorkerStatus: () =>
+    callBackend<SyncWorkerStatusEvent>("get_sync_worker_status"),
 };

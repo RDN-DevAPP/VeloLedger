@@ -1,5 +1,5 @@
 use crate::accounting::engine::{
-    normal_balance_delta, post_journal, split_tax_integer, PostJournalPayload, PostingLine,
+    normal_balance_delta, split_tax_integer, PostJournalPayload, PostingLine,
 };
 use crate::error::{AppError, AppResult};
 use crate::models::{
@@ -136,8 +136,10 @@ pub fn record_spend_money(
         line_memo: req.memo.clone(),
     });
 
-    post_journal(
-        conn,
+    let mut sync_req = req.clone();
+    let tx = conn.transaction()?;
+    let entry = crate::accounting::engine::post_journal_tx(
+        &tx,
         PostJournalPayload {
             journal_no: req.journal_no,
             number_prefix: "CD".to_string(),
@@ -148,7 +150,15 @@ pub fn record_spend_money(
             card_id: req.card_id,
             lines: posting_lines,
         },
-    )
+    )?;
+    sync_req.journal_no = Some(entry.journal_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &entry.journal_no,
+        &crate::sync::outbox::SyncMutationPayload::SpendMoney(sync_req),
+    )?;
+    tx.commit()?;
+    Ok(entry)
 }
 
 pub fn record_receive_money(
@@ -235,8 +245,10 @@ pub fn record_receive_money(
     });
     final_lines.extend(posting_lines);
 
-    post_journal(
-        conn,
+    let mut sync_req = req.clone();
+    let tx = conn.transaction()?;
+    let entry = crate::accounting::engine::post_journal_tx(
+        &tx,
         PostJournalPayload {
             journal_no: req.journal_no,
             number_prefix: "CR".to_string(),
@@ -247,7 +259,15 @@ pub fn record_receive_money(
             card_id: req.card_id,
             lines: final_lines,
         },
-    )
+    )?;
+    sync_req.journal_no = Some(entry.journal_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &entry.journal_no,
+        &crate::sync::outbox::SyncMutationPayload::ReceiveMoney(sync_req),
+    )?;
+    tx.commit()?;
+    Ok(entry)
 }
 
 pub fn record_transfer_money(
@@ -274,8 +294,10 @@ pub fn record_transfer_money(
         req.memo.trim().to_string()
     };
 
-    post_journal(
-        conn,
+    let mut sync_req = req.clone();
+    let tx = conn.transaction()?;
+    let entry = crate::accounting::engine::post_journal_tx(
+        &tx,
         PostJournalPayload {
             journal_no: req.journal_no,
             number_prefix: "TR".to_string(),
@@ -301,7 +323,15 @@ pub fn record_transfer_money(
                 },
             ],
         },
-    )
+    )?;
+    sync_req.journal_no = Some(entry.journal_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &entry.journal_no,
+        &crate::sync::outbox::SyncMutationPayload::TransferMoney(sync_req),
+    )?;
+    tx.commit()?;
+    Ok(entry)
 }
 
 pub fn get_bank_register(

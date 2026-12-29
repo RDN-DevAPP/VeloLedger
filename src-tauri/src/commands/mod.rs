@@ -11,4 +11,5 @@ pub mod purchases_commands;
 pub mod report_commands;
 pub mod sales_commands;
 pub mod security_commands;
+pub mod sync_commands;
 pub mod tax_code_commands;

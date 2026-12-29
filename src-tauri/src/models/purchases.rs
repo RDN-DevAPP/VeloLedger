@@ -50,7 +50,7 @@ pub struct PurchaseDetail {
     pub lines: Vec<PurchaseLine>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PurchaseLineInput {
     pub item_id: Option<i64>,
     pub account_id: Option<i64>,
@@ -61,7 +61,7 @@ pub struct PurchaseLineInput {
     pub tax_code_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreatePurchaseRequest {
     pub bill_no: Option<String>,
     pub card_id: i64,

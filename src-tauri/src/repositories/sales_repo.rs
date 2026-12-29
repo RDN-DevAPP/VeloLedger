@@ -401,6 +401,7 @@ fn post_sale_accounting_tx(
 }
 
 pub fn create_sale(conn: &mut Connection, req: CreateSaleRequest) -> AppResult<SaleDetail> {
+    let mut sync_req = req.clone();
     validate_date(&req.date)?;
     check_period_lock(conn, &req.date)?;
     let prefix = sale_prefix(&req.doc_type)?;
@@ -568,6 +569,12 @@ pub fn create_sale(conn: &mut Connection, req: CreateSaleRequest) -> AppResult<S
         )?;
     }
 
+    sync_req.invoice_no = Some(invoice_no.clone());
+    crate::sync::outbox::capture_mutation_on_conn(
+        &tx,
+        &invoice_no,
+        &crate::sync::outbox::SyncMutationPayload::CreateSale(sync_req),
+    )?;
     tx.commit()?;
     get_sale_detail(conn, sale_id)
 }

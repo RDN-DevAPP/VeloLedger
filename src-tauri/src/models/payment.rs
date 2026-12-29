@@ -15,13 +15,13 @@ pub struct Payment {
     pub journal_entry_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaymentAllocationInput {
     pub target_id: i64,
     pub amount_applied: i64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordPaymentRequest {
     pub payment_no: Option<String>,
     pub card_id: i64,

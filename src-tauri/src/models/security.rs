@@ -96,7 +96,7 @@ pub struct FiscalLock {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SetLockDateRequest {
     pub lock_date: String,
     pub notes: Option<String>,

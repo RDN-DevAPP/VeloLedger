@@ -6,7 +6,7 @@ use chrono::Utc;
 use rusqlite::{backup::Backup, Connection, OpenFlags};
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 const SQLITE_MAGIC_HEADER: &[u8; 16] = b"SQLite format 3\0";
@@ -18,9 +18,10 @@ const REQUIRED_VELOLEDGER_TABLES: &[&str] = &[
     "journal_lines",
 ];
 
+#[derive(Clone)]
 pub struct Database {
-    conn: Mutex<Connection>,
-    db_path: Mutex<Option<PathBuf>>,
+    conn: Arc<Mutex<Connection>>,
+    db_path: Arc<Mutex<Option<PathBuf>>>,
 }
 
 /// Detects Android/iOS opaque document provider URIs that cannot be opened directly with `std::fs`.
@@ -81,8 +82,8 @@ impl Database {
     fn configure_and_migrate(conn: Connection, db_path: Option<PathBuf>) -> AppResult<Self> {
         Self::apply_pragmas_and_migrate(&conn)?;
         Ok(Self {
-            conn: Mutex::new(conn),
-            db_path: Mutex::new(db_path),
+            conn: Arc::new(Mutex::new(conn)),
+            db_path: Arc::new(Mutex::new(db_path)),
         })
     }
 
